@@ -1,0 +1,162 @@
+[
+  {
+    "id": "milk",
+    "category": "Skincare",
+    "name": "Cloud Milk Cleanser",
+    "price": 28,
+    "size": "150 ml",
+    "color": "#f7eade",
+    "shape": "pump",
+    "description": "A soft, fragrance-free cleansing milk with oat extract. Massage onto damp skin and rinse with warm water."
+  },
+  {
+    "id": "rose",
+    "category": "Skincare",
+    "name": "Rosewater Essence",
+    "price": 36,
+    "size": "100 ml",
+    "color": "#eaadac",
+    "shape": "bottle",
+    "description": "A light, floral water with rose distillate and glycerin. Press a few drops into freshly cleansed skin."
+  },
+  {
+    "id": "dew",
+    "category": "Skincare",
+    "name": "Morning Dew Serum",
+    "price": 44,
+    "size": "30 ml",
+    "color": "#c2d5c3",
+    "shape": "dropper",
+    "description": "A weightless glycerin and hyaluronic acid serum with a dewy finish. Apply before moisturizer."
+  },
+  {
+    "id": "cream",
+    "category": "Skincare",
+    "name": "Cashmere Cream",
+    "price": 52,
+    "size": "50 ml",
+    "color": "#fff6e8",
+    "shape": "jar",
+    "description": "A rich, cushiony face cream blended with shea butter and squalane. Finish your evening routine with a small amount."
+  },
+  {
+    "id": "peony",
+    "category": "Makeup",
+    "name": "Peony Lip Veil",
+    "price": 24,
+    "size": "3.5 g",
+    "color": "#bd5063",
+    "shape": "lip",
+    "description": "A satin lipstick in cool peony pink. Wear one swipe for a sheer tint or layer it for a deeper rose."
+  },
+  {
+    "id": "clay",
+    "category": "Makeup",
+    "name": "Clay Cream Blush",
+    "price": 32,
+    "size": "8 g",
+    "color": "#d68065",
+    "shape": "jar",
+    "description": "A terracotta cream blush with a soft matte finish. Tap onto the apples of the cheeks and blend with fingertips."
+  },
+  {
+    "id": "pearl",
+    "category": "Makeup",
+    "name": "Pearl Skin Tint",
+    "price": 38,
+    "size": "30 ml",
+    "color": "#e3b797",
+    "shape": "pump",
+    "description": "A light coverage skin tint in warm beige with a subtle pearlescent glow. Shake well before applying."
+  },
+  {
+    "id": "plum",
+    "category": "Makeup",
+    "name": "Velvet Plum",
+    "price": 26,
+    "size": "3.5 g",
+    "color": "#872b46",
+    "shape": "lip",
+    "description": "A deep wine lipstick with a velvety finish. Dab along the lip line for a soft, blurred edge."
+  },
+  {
+    "id": "wash",
+    "category": "Haircare",
+    "name": "Silk Wash",
+    "price": 30,
+    "size": "250 ml",
+    "color": "#b4c9aa",
+    "shape": "pump",
+    "description": "A lightly scented shampoo with a creamy lather and notes of green tea. Work into wet hair and rinse."
+  },
+  {
+    "id": "silk",
+    "category": "Haircare",
+    "name": "Silk Conditioner",
+    "price": 32,
+    "size": "250 ml",
+    "color": "#f5dfba",
+    "shape": "pump",
+    "description": "A buttery conditioner with jojoba oil and a green tea scent. Comb through the lengths and rinse."
+  },
+  {
+    "id": "shine",
+    "category": "Haircare",
+    "name": "Amber Hair Oil",
+    "price": 40,
+    "size": "50 ml",
+    "color": "#bd7541",
+    "shape": "dropper",
+    "description": "A glossy finishing oil with a warm amber scent. Smooth a drop through dry ends for extra shine."
+  },
+  {
+    "id": "mask",
+    "category": "Haircare",
+    "name": "Coconut Soufflé",
+    "price": 42,
+    "size": "180 ml",
+    "color": "#f3ede0",
+    "shape": "jar",
+    "description": "A coconut-scented rinse-out hair mask. Spread through damp lengths and leave for five minutes before rinsing."
+  },
+  {
+    "id": "fig",
+    "category": "Fragrance",
+    "name": "Fig at Dawn",
+    "price": 85,
+    "size": "50 ml",
+    "color": "#afbd93",
+    "shape": "perfume",
+    "description": "A green eau de parfum that opens with fig leaves and bergamot over a base of soft cedar."
+  },
+  {
+    "id": "sol",
+    "category": "Fragrance",
+    "name": "Soleil d’Or",
+    "price": 98,
+    "size": "50 ml",
+    "color": "#e3a14e",
+    "shape": "perfume",
+    "description": "A golden eau de parfum with orange blossom, golden mimosa and a warm amber finish."
+  },
+  {
+    "id": "muse",
+    "category": "Fragrance",
+    "name": "Rose Muse",
+    "price": 92,
+    "size": "50 ml",
+    "color": "#e8a79f",
+    "shape": "perfume",
+    "description": "A luminous floral eau de parfum built around rose petals, pink pepper and white musk."
+  },
+  {
+    "id": "noir",
+    "category": "Fragrance",
+    "name": "Minuit",
+    "price": 110,
+    "size": "50 ml",
+    "color": "#825463",
+    "shape": "perfume",
+    "description": "An evening eau de parfum with black tea, cardamom and sandalwood over a hint of vanilla."
+  }
+]

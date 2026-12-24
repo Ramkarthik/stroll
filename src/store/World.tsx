@@ -1,0 +1,739 @@
+import { Canvas, useFrame, useLoader, useThree } from "@react-three/fiber";
+import {
+  useEffect,
+  useImperativeHandle,
+  useMemo,
+  useState,
+  type Ref,
+  type RefObject,
+} from "react";
+import * as T from "three";
+import {
+  GLTFLoader,
+  type GLTF,
+} from "three/examples/jsm/loaders/GLTFLoader.js";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { advisors, type Advisor } from "./advisor";
+import { ConversationView, nearest, positionSigns } from "./conversationView";
+import { Steering } from "./steering";
+import { architecture } from "./architecture";
+import { bays, interior } from "./interior";
+import { animate, crowd, follow, player, wander, peopleFiles } from "./people";
+import {
+  depth,
+  distance,
+  entrance,
+  route,
+  sections,
+  walkable,
+  width,
+  type Product,
+  type Avatar,
+  type Point,
+  type Section,
+} from "./layout";
+
+export interface Controls {
+  zoom: (step: number) => void;
+  reset: () => void;
+  visit: (section: Section) => void;
+  nearest: () => Advisor;
+  speak: () => void;
+}
+export type View = "third" | "first" | "map";
+interface Props {
+  view: View;
+  avatar: Avatar;
+  controls: Ref<Controls>;
+  labels: RefObject<HTMLDivElement | null>;
+  browse: (section: Section, product?: Product) => void;
+  paused: boolean;
+  advisor?: Advisor;
+  talk: (name: Advisor) => void;
+  signs: RefObject<HTMLDivElement | null>;
+}
+const startAngle = 0.375;
+const mapAngle = 0.54;
+const files = [
+  ...peopleFiles.map((name) => "/people/" + name + ".glb"),
+  "/finishes/canopy.glb",
+  "/finishes/botanicals.glb",
+];
+const clamp = T.MathUtils.clamp;
+const moveKeys = [
+  "w",
+  "a",
+  "s",
+  "d",
+  "arrowup",
+  "arrowleft",
+  "arrowdown",
+  "arrowright",
+];
+const floorPlane = new T.Plane(new T.Vector3(0, 1, 0), 0);
+const pointer = new T.Vector2(),
+  ray = new T.Raycaster();
+const target = new T.Vector3();
+
+function createWorld(assets: GLTF[]) {
+  const room = architecture(
+    assets[peopleFiles.length].scene,
+    assets[peopleFiles.length + 1].scene,
+  );
+  const shop = interior(),
+    people = crowd(assets);
+  const group = new T.Group();
+  group.add(
+    room.shell,
+    room.greenery,
+    shop.floor,
+    shop.fixtures,
+    shop.left,
+    shop.back,
+    ...people.map((p) => p.group),
+  );
+  const marker = new T.Mesh(
+    new T.RingGeometry(0.46, 0.5, 64),
+    new T.MeshBasicMaterial({
+      color: "#9e3658",
+      transparent: true,
+      opacity: 0.9,
+    }),
+  );
+  marker.rotation.x = -Math.PI / 2;
+  const inner = new T.Mesh(
+    new T.CircleGeometry(0.46, 64),
+    new T.MeshBasicMaterial({
+      color: "#ee7494",
+      transparent: true,
+      opacity: 0.21,
+    }),
+  );
+  marker.add(inner);
+  const goal = marker.clone();
+  goal.scale.setScalar(0.5);
+  group.add(marker, goal);
+  const focus = new T.Vector3();
+  const keys = new Set<string>();
+  return {
+    room,
+    conversation: new ConversationView(),
+    staff: {
+      Aisha: people.find((p) => p.advisor === "Aisha")!,
+      Kenji: people.find((p) => p.advisor === "Kenji")!,
+    },
+    mapCamera: new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 120),
+    eye: new T.PerspectiveCamera(57, 1, 0.045, 110),
+    mapHeading: mapAngle,
+    mapRotation: mapAngle,
+    mapZoom: 1,
+    mapScale: 1,
+    pitch: 0.113,
+    tilt: 0.113,
+    destination: undefined as Point | undefined,
+    shop,
+    people,
+    group,
+    marker,
+    goal,
+    focus,
+    keys,
+    steering: new Steering(startAngle),
+    zoom: 1,
+    scale: 1,
+    position: new T.Vector3(entrance.x, 0, entrance.z),
+    facing: Math.PI + startAngle,
+  };
+}
+
+type Simulation = ReturnType<typeof createWorld>;
+type Shopper = ReturnType<typeof player>;
+
+function attachShopper(world: Simulation, hero: Shopper) {
+  const pos = hero.group.position;
+  pos.copy(world.position);
+  hero.facing = world.facing;
+  hero.group.rotation.y = hero.facing;
+  world.group.add(hero.group);
+  return () => {
+    world.destination = undefined;
+    world.position.copy(pos);
+    world.facing = hero.facing;
+    world.group.remove(hero.group);
+    hero.group.traverse((mesh) => {
+      if (mesh instanceof T.InstancedMesh) mesh.dispose();
+    });
+  };
+}
+
+function storeControls(world: Simulation, hero: Shopper, view: View): Controls {
+  return {
+    nearest: () => nearest(world.staff, hero.group.position),
+    speak: () => world.conversation.speak(),
+    zoom(step) {
+      zoom(world, view, 1.24 ** step);
+    },
+    reset() {
+      if (view === "map") {
+        world.mapZoom = 1;
+        world.mapHeading = mapAngle;
+        return;
+      }
+      world.tilt = 0.113;
+      world.zoom = 1;
+      world.steering.face(hero.facing);
+    },
+    visit(section) {
+      const s = sections.find((s) => s.name === section)!;
+      const pos = hero.group.position;
+      const paths = [-1, 1].map((side) =>
+        route(pos, { x: s.x, z: s.z + side * 1.25 }),
+      );
+      const length = (path: Point[]) =>
+        path.reduce((sum, p, i) => sum + distance(p, path[i - 1] ?? pos), 0);
+      world.destination = s;
+      hero.path = paths.sort((a, b) => length(a) - length(b))[0];
+    },
+  };
+}
+
+function zoom(world: Simulation, view: View, factor: number) {
+  if (view === "map") world.mapZoom = clamp(world.mapZoom * factor, 1, 3.5);
+  else world.zoom = clamp(world.zoom * factor, 0.78, 1.65);
+}
+function bindInput(
+  world: Simulation,
+  hero: Shopper,
+  canvas: HTMLCanvasElement,
+  view: View,
+  browse: Props["browse"],
+  talk: Props["talk"],
+) {
+  const { keys, shop, steering } = world;
+  const camera = view === "map" ? world.mapCamera : world.eye;
+  function cancelRoute() {
+    hero.path = [];
+    world.destination = undefined;
+  }
+  const down = (e: KeyboardEvent) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const key = e.key.toLowerCase();
+    if (key === "e" && !e.repeat) {
+      e.preventDefault();
+      talk(nearest(world.staff, hero.group.position));
+    }
+    if (moveKeys.includes(key)) {
+      e.preventDefault();
+      keys.add(key);
+      cancelRoute();
+    }
+    if (e.key === "Escape") cancelRoute();
+  };
+  const up = (e: KeyboardEvent) => {
+    keys.delete(e.key.toLowerCase());
+    if (!keys.size) steering.release();
+  };
+  const blur = () => {
+    keys.clear();
+    steering.release();
+    cancel();
+  };
+  const aim = (
+    e: PointerEvent,
+  ):
+    | Point
+    | { advisor: Advisor }
+    | { section: Section; product?: Product }
+    | undefined => {
+    const rect = canvas.getBoundingClientRect();
+    pointer.set(
+      ((e.clientX - rect.left) / rect.width) * 2 - 1,
+      1 - ((e.clientY - rect.top) / rect.height) * 2,
+    );
+    ray.setFromCamera(pointer, camera);
+    let nearest,
+      depthAlongRay = Infinity;
+    for (const tester of shop.testers) {
+      if (ray.ray.intersectBox(tester.box, target)) {
+        const length = target.distanceToSquared(ray.ray.origin);
+        if (length < depthAlongRay) {
+          nearest = tester;
+          depthAlongRay = length;
+        }
+      }
+    }
+
+    for (const s of sections) {
+      const box = new T.Box3(
+        new T.Vector3(s.x - 1.63, 0, s.z - 0.62),
+        new T.Vector3(s.x + 1.63, 1.046, s.z + 0.62),
+      );
+      if (ray.ray.intersectBox(box, target)) {
+        const length = target.distanceToSquared(ray.ray.origin);
+        if (length < depthAlongRay) {
+          nearest = { section: s.name };
+          depthAlongRay = length;
+        }
+      }
+    }
+    for (const name of advisors) {
+      const rep = world.staff[name].group;
+      if (!rep.visible) continue;
+      const { x, z } = rep.position;
+      const body = new T.Box3(
+        new T.Vector3(x - 0.26, 0, z - 0.2),
+        new T.Vector3(x + 0.26, 1.8, z + 0.2),
+      );
+      if (ray.ray.intersectBox(body, target)) {
+        const length = target.distanceToSquared(ray.ray.origin);
+        if (length < depthAlongRay) {
+          nearest = { advisor: name };
+          depthAlongRay = length;
+        }
+      }
+    }
+    if (nearest) return nearest;
+    for (const b of bays) {
+      if (!(b.left ? shop.left : shop.back).visible) continue;
+      const box = b.left
+        ? new T.Box3(
+            new T.Vector3(-width / 2, 0, -b.x - 1.38),
+            new T.Vector3(-width / 2 + 0.74, 3.05, -b.x + 1.38),
+          )
+        : new T.Box3(
+            new T.Vector3(b.x - 1.29, 0, -depth / 2),
+            new T.Vector3(b.x + 1.29, 3.05, -depth / 2 + 0.74),
+          );
+      if (ray.ray.intersectBox(box, target)) return { section: b.name };
+    }
+    if (ray.ray.intersectPlane(floorPlane, target) && walkable(target))
+      return { x: target.x, z: target.z };
+  };
+  let drag:
+    | { x: number; y: number; angle: number; pitch: number; active: boolean }
+    | undefined;
+  const start = (e: PointerEvent) => {
+    if (e.button !== 0 || !e.isPrimary) return;
+    drag = {
+      x: e.clientX,
+      y: e.clientY,
+      angle: view === "map" ? world.mapHeading : steering.heading,
+      pitch: world.tilt,
+      active: false,
+    };
+    canvas.setPointerCapture(e.pointerId);
+  };
+  const move = (e: PointerEvent) => {
+    if (!e.isPrimary) return;
+    if (drag) {
+      const dx = e.clientX - drag.x;
+      if (Math.hypot(dx, e.clientY - drag.y) > 5) drag.active = true;
+      if (drag.active) {
+        if (view === "map") world.mapHeading = drag.angle - dx * 0.007;
+        else {
+          steering.looking = true;
+          steering.heading = drag.angle - dx * 0.005;
+          world.tilt = clamp(
+            drag.pitch - (e.clientY - drag.y) * 0.004,
+            -0.54,
+            0.91,
+          );
+        }
+        canvas.style.cursor = "grabbing";
+      }
+    } else {
+      const hit = aim(e);
+      canvas.style.cursor =
+        hit && ("section" in hit || "advisor" in hit)
+          ? "pointer"
+          : hit
+            ? "crosshair"
+            : "grab";
+    }
+  };
+  const cancel = () => {
+    steering.looking = false;
+    drag = undefined;
+    canvas.style.cursor = "grab";
+  };
+  const end = (e: PointerEvent) => {
+    if (!e.isPrimary || !drag) return;
+    if (!drag.active) {
+      const hit = aim(e);
+      if (hit && "advisor" in hit) talk(hit.advisor);
+      else if (hit && "section" in hit) browse(hit.section, hit.product);
+      else if (hit) {
+        cancelRoute();
+        hero.path = route(hero.group.position, hit);
+      }
+    }
+    cancel();
+  };
+  const wheel = (e: WheelEvent) => {
+    e.preventDefault();
+    zoom(world, view, Math.exp(-e.deltaY * 0.0017));
+  };
+  window.addEventListener("keydown", down);
+  window.addEventListener("keyup", up);
+  window.addEventListener("blur", blur);
+  canvas.addEventListener("pointerdown", start);
+  canvas.addEventListener("pointermove", move);
+  canvas.addEventListener("pointerup", end);
+  canvas.addEventListener("pointercancel", cancel);
+  canvas.addEventListener("wheel", wheel, { passive: false });
+  return () => {
+    blur();
+    window.removeEventListener("keydown", down);
+    window.removeEventListener("keyup", up);
+    window.removeEventListener("blur", blur);
+    canvas.removeEventListener("pointerdown", start);
+    canvas.removeEventListener("pointermove", move);
+    canvas.removeEventListener("pointerup", end);
+    canvas.removeEventListener("pointercancel", cancel);
+    canvas.removeEventListener("wheel", wheel);
+  };
+}
+
+function update(
+  world: Simulation,
+  hero: Shopper,
+  labels: HTMLDivElement | null,
+  paused: boolean,
+  view: View,
+  size: { width: number; height: number },
+  time: number,
+  delta: number,
+  advisor?: Advisor,
+) {
+  const dt = Math.min(0.1, delta);
+  const { keys, shop, focus, steering } = world;
+  const pos = hero.group.position;
+  world.scale = T.MathUtils.damp(world.scale, world.zoom, 10, dt);
+  const portrait = size.width < size.height * 0.79;
+  world.mapRotation = T.MathUtils.damp(
+    world.mapRotation,
+    world.mapHeading,
+    15,
+    dt,
+  );
+  world.mapScale = T.MathUtils.damp(world.mapScale, world.mapZoom, 10, dt);
+  world.pitch = T.MathUtils.damp(world.pitch, world.tilt, 14, dt);
+  const map = view === "map";
+  const mapYaw = world.mapRotation + (portrait ? 0.84 : 0);
+  const press = (a: string, b: string) => Number(keys.has(a) || keys.has(b));
+  const right = press("d", "arrowright") - press("a", "arrowleft");
+  const forward = press("w", "arrowup") - press("s", "arrowdown");
+  if (!map) steering.steer(right, forward);
+
+  const stride = dt * 1.72;
+  let moving = false;
+  if (right || forward) {
+    // The map keeps screen-relative controls and its own rotation.
+    const yaw = map ? mapYaw - Math.atan2(right, forward) : steering.heading;
+    const vx = -Math.sin(yaw) * stride;
+    const vz = -Math.cos(yaw) * stride;
+    hero.facing = yaw + Math.PI;
+    if (walkable({ x: pos.x + vx, z: pos.z })) {
+      pos.x += vx;
+      moving = true;
+    }
+    if (walkable({ x: pos.x, z: pos.z + vz })) {
+      pos.z += vz;
+      moving = true;
+    }
+    if (map) steering.face(hero.facing);
+  } else if (!paused) {
+    moving = follow(hero, stride);
+    if (moving) steering.face(hero.facing);
+  }
+  if (world.destination && !hero.path.length) {
+    hero.facing = Math.atan2(
+      world.destination.x - pos.x,
+      world.destination.z - pos.z,
+    );
+    steering.face(hero.facing);
+    world.tilt = 0.255;
+    world.destination = undefined;
+  }
+  animate(hero, dt, moving ? 1.72 : 0);
+  wander(world.people, dt, time, pos, advisor);
+  if (advisor) {
+    const rep = world.staff[advisor];
+    const portrait = world.conversation.frame(advisor, rep, pos, size, dt);
+    shop.left.visible = shop.back.visible = true;
+    world.room.update(pos, portrait, false, dt);
+    hero.group.visible = world.marker.visible = world.goal.visible = false;
+    for (const person of world.people) {
+      person.group.visible =
+        person === rep ||
+        distance(person.group.position, portrait.position) > 1.82;
+    }
+    return portrait;
+  }
+  world.conversation.leave();
+  world.marker.position.set(pos.x, 0.022, pos.z);
+  const goal = hero.path[hero.path.length - 1];
+  world.goal.visible = !!goal;
+  if (goal) world.goal.position.set(goal.x, 0.02, goal.z);
+  const walkYaw = steering.advance(dt);
+  const angle = map ? mapYaw : walkYaw;
+  const sin = Math.sin(angle),
+    cos = Math.cos(angle);
+  shop.left.visible = !map || sin > -0.025;
+  shop.back.visible = !map || cos > -0.025;
+
+  world.marker.visible = map;
+  const mobile = size.width < 700;
+
+  if (!map) {
+    if (labels) labels.style.display = "none";
+    const eye = world.eye;
+    const first = view === "first";
+    eye.aspect = size.width / size.height;
+    eye.fov = (mobile ? 68 : 57) / (first ? world.scale : 1);
+    // Camera boom retracts at walls. Transition into the shopper's eye
+    // position when there isn't enough space behind the shoulders.
+    const shoulder = mobile ? 0.24 : 0.54;
+    const radius = 2.12 / world.scale;
+    const bx = radius * sin + shoulder * cos,
+      bz = radius * cos - shoulder * sin;
+    const limit = (p: number, v: number, min: number, max: number) =>
+      v > 0 ? (max - p) / v : v < 0 ? (min - p) / v : 1;
+    const crossingX = pos.x + (bx * (depth / 2 - pos.z)) / bz;
+    const portal =
+      Math.abs(crossingX - entrance.x) < 1.34 &&
+      Math.abs(pos.x - entrance.x) < 1.75;
+    const doorLimit =
+      pos.z > depth / 2 && !portal && bz < 0
+        ? (depth / 2 + 0.09 - pos.z) / bz
+        : 1;
+    const ratio = first
+      ? 0
+      : clamp(
+          Math.min(
+            1,
+            doorLimit,
+            limit(pos.x, bx, -7.81, 8.48),
+            limit(pos.z, bz, -4.44, 9.25),
+          ),
+          0,
+          1,
+        );
+    const visible = radius * ratio > 0.68;
+    hero.group.visible = visible;
+    const pull = visible ? ratio : 0;
+    eye.position.set(
+      pos.x + pull * bx,
+      1.605 + pull * (0.29 + radius * Math.sin(world.pitch) * 0.66),
+      pos.z + pull * bz,
+    );
+    eye.rotation.set(-world.pitch, angle, 0, "YXZ");
+    eye.updateProjectionMatrix();
+    eye.updateMatrixWorld();
+    world.room.update(pos, eye, false, dt);
+    for (const visitor of world.people) {
+      visitor.group.visible =
+        distance(visitor.group.position, eye.position) > 0.49;
+    }
+    return eye;
+  }
+  if (labels) labels.style.display = "block";
+  world.room.update(pos, world.mapCamera, true, dt);
+  for (const visitor of world.people) visitor.group.visible = true;
+  hero.group.visible = true;
+  const camera = world.mapCamera;
+  camera.left = -size.width / 2;
+  camera.right = size.width / 2;
+  camera.top = size.height / 2;
+  camera.bottom = -size.height / 2;
+  const elevation = portrait ? 0.84 : mobile ? 0.66 : 0.52;
+  const w = width * Math.abs(cos) + depth * Math.abs(sin);
+  const h =
+    (width * Math.abs(sin) + depth * Math.abs(cos)) * Math.sin(elevation) +
+    4.12 * Math.cos(elevation);
+  const fit = Math.min(
+    (size.width - (mobile ? 20 : 80)) / (w + 0.54),
+    (size.height - (mobile ? 132 : 112)) / h,
+  );
+  const followAmount = clamp((world.mapScale - 1) * 1.42, 0, 1);
+  focus.set(
+    pos.x * followAmount,
+    1.62 - followAmount * 0.81,
+    pos.z * followAmount,
+  );
+  camera.position
+    .set(sin, Math.tan(elevation), cos)
+    .multiplyScalar(33)
+    .add(focus);
+  camera.lookAt(focus);
+  camera.zoom = fit * world.mapScale;
+  camera.updateProjectionMatrix();
+  camera.updateMatrixWorld();
+  if (labels) {
+    labels.classList.toggle("zoomed", world.mapScale > 1.08);
+    const nodes = labels.children;
+    const playerScreen = target.set(pos.x, 1.94, pos.z).project(camera).clone();
+    for (let i = 0; i < nodes.length; i++) {
+      const node = nodes[i] as HTMLElement;
+      const p = sections[i] ?? pos;
+      const isPlayer = i === sections.length;
+      target.set(p.x, isPlayer ? 1.94 : 1.72, p.z).project(camera);
+      const x = ((1 + target.x) * size.width) / 2,
+        y = ((1 - target.y) * size.height) / 2;
+      node.style.transform =
+        "translate3d(" + x + "px," + y + "px,0) translate(-50%,-100%)";
+      const coversPlayer =
+        !isPlayer &&
+        Math.abs(target.x - playerScreen.x) * size.width <
+          (mobile ? 72 : 146) &&
+        (target.y - playerScreen.y) * size.height < 55 &&
+        (target.y - playerScreen.y) * size.height > -3.45 * camera.zoom;
+      node.style.visibility =
+        Math.abs(target.x) > 1 || Math.abs(target.y) > 1 || coversPlayer
+          ? "hidden"
+          : "visible";
+    }
+  }
+  return camera;
+}
+
+function installEnvironment(
+  gl: T.WebGLRenderer,
+  scene: T.Scene,
+  world: Simulation,
+) {
+  const generator = new T.PMREMGenerator(gl);
+  const studio = new RoomEnvironment();
+  const env = generator.fromScene(studio, 0.025);
+  scene.environment = env.texture;
+  scene.environmentIntensity = 0.345;
+  studio.dispose();
+  generator.dispose();
+  return () => {
+    scene.environment = null;
+    env.dispose();
+    world.room.reflection.dispose();
+  };
+}
+
+function Scene({
+  avatar,
+  controls,
+  labels,
+  browse,
+  paused,
+  view,
+  advisor,
+  signs,
+  talk,
+}: Props) {
+  const { gl, scene } = useThree();
+  const assets = useLoader(GLTFLoader, files);
+  const [world] = useState(() => createWorld(assets));
+  const hero = useMemo(() => player(assets, avatar), [avatar, assets]);
+  useEffect(() => installEnvironment(gl, scene, world), [scene, gl, world]);
+
+  useEffect(() => attachShopper(world, hero), [world, hero]);
+  useImperativeHandle(controls, () => storeControls(world, hero, view), [
+    world,
+    hero,
+    view,
+  ]);
+  useEffect(() => {
+    if (!paused)
+      return bindInput(world, hero, gl.domElement, view, browse, talk);
+  }, [gl, view, hero, paused, browse, world, talk]);
+  useFrame(({ size, clock }, delta) => {
+    const camera = update(
+      world,
+      hero,
+      labels.current,
+      paused,
+      view,
+      size,
+      clock.elapsedTime,
+      delta,
+      advisor,
+    );
+    if (signs.current && !advisor)
+      positionSigns(
+        signs.current,
+        world.staff,
+        hero.group.position,
+        camera,
+        size,
+        view === "map",
+      );
+    gl.render(scene, camera);
+  }, 1);
+  return (
+    <>
+      <hemisphereLight args={["#fff8ed", "#f3d9d0", 0.86]} />
+      <directionalLight
+        position={[10, 8, 7]}
+        intensity={1.65}
+        color="#fff9f0"
+        castShadow
+        shadow-mapSize={[2048, 2048]}
+        shadow-camera-left={-12}
+        shadow-camera-right={12}
+        shadow-camera-top={11}
+        shadow-camera-bottom={-11}
+        shadow-normalBias={0.016}
+        shadow-bias={-0.00018}
+        shadow-radius={6}
+      />
+      <directionalLight
+        position={[-5, 7, -4]}
+        intensity={0.28}
+        color="#fff4f1"
+      />
+      <pointLight
+        position={[0.5, 2.62, 2.3]}
+        intensity={1.95}
+        distance={6}
+        color="#ffe2bb"
+      />
+      <pointLight
+        position={[5.15, 2.87, -2.2]}
+        intensity={3.8}
+        distance={6}
+        color="#ffd8b0"
+      />
+      <pointLight
+        position={[-4.9, 2.69, -0.3]}
+        intensity={4.9}
+        distance={7}
+        color="#ffe8ce"
+      />
+      <mesh
+        visible={view === "map" && !advisor}
+        rotation-x={-Math.PI / 2}
+        position-y={-0.35}
+        receiveShadow
+      >
+        <planeGeometry args={[65, 65]} />
+        <shadowMaterial transparent opacity={0.15} />
+      </mesh>
+      <primitive object={world.group} />
+    </>
+  );
+}
+
+export default function World(props: Props) {
+  return (
+    <Canvas
+      flat
+      onCreated={({ gl }) => {
+        gl.toneMapping = T.NeutralToneMapping;
+        gl.toneMappingExposure = 1.03;
+      }}
+      shadows={{ type: T.PCFShadowMap }}
+      dpr={[1, 1.5]}
+      gl={{ antialias: true, alpha: true }}
+      camera={{ near: 0.1, far: 100 }}
+    >
+      <Scene {...props} />
+    </Canvas>
+  );
+}
