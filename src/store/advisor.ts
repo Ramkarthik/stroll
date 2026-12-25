@@ -1,5 +1,5 @@
-import catalog from "../catalog.json" with { type: "json" };
-import { sections, stock, type Product, type Section } from "./layout.ts";
+import { demo, collection, type Storefront } from "./catalog.ts";
+import type { Product, Section } from "./layout.ts";
 
 export const advisors = ["Aisha", "Kenji"] as const;
 export type Advisor = (typeof advisors)[number];
@@ -12,11 +12,10 @@ export interface Reply {
   browsing?: boolean;
 }
 
-const categories = sections.map((s) => s.name);
 const welcome = ["Help me choose", "Find a product", "I'm buying a gift"];
 const caution =
   "For allergies or skin concerns, please check with your doctor before use.";
-const picks: Record<Section, string> = {
+const picks: Partial<Record<Section, string>> = {
   Fragrance: "muse",
   Skincare: "milk",
   Makeup: "peony",
@@ -56,14 +55,14 @@ function about(
   };
 }
 
-export function greet(name: Advisor, product?: Product): Reply {
+export function greet(name: Advisor, product?: Product, store = demo): Reply {
   if (product)
     return about(
       product,
       `Hi, I’m ${name}. What would you like to know about ${product.name}?`,
     );
   return {
-    text: `Welcome to Lumière! I’m ${name}. What can I help you find today?`,
+    text: `Welcome to ${store.name}! I’m ${name}. What can I help you find today?`,
     choices: welcome,
   };
 }
@@ -78,7 +77,7 @@ function normalize(text: string) {
     .trim();
 }
 
-function matchProduct(query: string) {
+function matchProduct(query: string, catalog: Product[]) {
   const phrase = " " + query + " ";
   const exact = catalog.find((p) =>
     phrase.includes(" " + normalize(p.name) + " "),
@@ -91,6 +90,7 @@ function matchProduct(query: string) {
 }
 
 function matchCategory(query: string): Section | undefined {
+  if (/\b(wellness|supplements?|elixirs?)\b/.test(query)) return "Wellness";
   if (/\b(fragrances?|perfumes?|scent|cologne)\b/.test(query))
     return "Fragrance";
   if (/\b(skin ?care|skin)\b/.test(query)) return "Skincare";
@@ -105,11 +105,11 @@ function matchScent(query: string) {
   if (/\b(woody|rich)\b/.test(query)) return "noir";
 }
 
-function browse(section: Section): Reply {
+function browse(section: Section, store: Storefront): Reply {
   return {
     text: `You’ll find these at the ${section} table. Which one would you like to see?`,
     section,
-    choices: stock(section).map((p) => p.name),
+    choices: collection(store, section).map((p) => p.name),
   };
 }
 
@@ -127,13 +127,17 @@ function recommend(product: Product, alternativePick = false): Reply {
 }
 
 function suggest(
+  store: Storefront,
   section: Section | undefined,
   scent: string | undefined,
   budget?: RegExpMatchArray,
   product?: Product,
 ): Reply {
   if (section && section !== "Fragrance") scent = undefined;
-  const options = section ? stock(section) : catalog;
+  const categories = store.categories;
+  const options = collection(store, section).filter(
+    (p) => !p.variants || p.variants.some((v) => v.available),
+  );
   const matches = budget
     ? options.filter((p) =>
         budget[1] === "up to"
@@ -161,10 +165,13 @@ function suggest(
   return recommend(pick);
 }
 
-export function answer(input: string, previous: Reply): Reply {
+export function answer(input: string, previous: Reply, store = demo): Reply {
+  const categories = store.categories;
   const query = normalize(input);
-  const product = matchProduct(query);
-  const category = matchCategory(query);
+  const product = matchProduct(query, store.products);
+  const matched = matchCategory(query);
+  const category =
+    matched && categories.includes(matched) ? matched : undefined;
   const current = product ?? (!category ? previous.product : undefined);
   const section =
     (product?.category as Section | undefined) ?? category ?? previous.section;
@@ -206,9 +213,12 @@ export function answer(input: string, previous: Reply): Reply {
   const budget = input
     .toLowerCase()
     .match(/\b(under|below|up to)\s*\$?\s*(\d+(?:\.\d+)?)/);
-  const scent = matchScent(query);
+  const scent = categories.includes("Fragrance")
+    ? matchScent(query)
+    : undefined;
   if (budget)
     return suggest(
+      store,
       product || category || !scent ? section : "Fragrance",
       scent,
       budget,
@@ -224,7 +234,7 @@ export function answer(input: string, previous: Reply): Reply {
     );
   }
   if (category && !product && (locating || previous.browsing))
-    return browse(category);
+    return browse(category, store);
   if (current && /\b(cost|price|how much|size|how big)\b/.test(query)) {
     return about(
       current,
@@ -236,12 +246,14 @@ export function answer(input: string, previous: Reply): Reply {
     current &&
     /\b(another|alternative|cheaper|less expensive)\b/.test(query)
   ) {
-    const options = stock(current.category as Section);
+    const options = collection(store, current.category as Section);
     const next = /cheaper|less expensive/.test(query)
       ? options
           .filter((p) => p.price < current.price)
           .sort((a, b) => a.price - b.price)[0]
-      : options[(options.indexOf(current) + 1) % options.length];
+      : options[
+          (options.findIndex((p) => p.id === current.id) + 1) % options.length
+        ];
     if (!next)
       return about(
         current,
@@ -263,8 +275,10 @@ export function answer(input: string, previous: Reply): Reply {
       [price, alternative, "Find a product"],
     );
   }
-  if (category || scent) return suggest(category ?? "Fragrance", scent);
+  if (category || scent) return suggest(store, category ?? "Fragrance", scent);
   if (/\bgift\b/.test(query)) {
+    if (!categories.includes("Fragrance"))
+      return { text: "Which collection would they like?", choices: categories };
     return {
       text: "I’d love to help. What kind of scent do they like?",
       choices: [
@@ -288,7 +302,7 @@ export function answer(input: string, previous: Reply): Reply {
   if (/\b(recommend|suggest|choose)\b/.test(query))
     return { text: "Which collection interests you?", choices: categories };
   return {
-    text: "I can help with Lumière products, prices and directions. Try a product name or choose a question below.",
+    text: `I can help with ${store.name} products, prices and directions. Try a product name or choose a question below.`,
     choices: welcome,
   };
 }

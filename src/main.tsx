@@ -2,14 +2,20 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { ConvexProvider, ConvexReactClient } from "convex/react";
 import "./index.css";
-import App from "./App.tsx";
+import App, { ConnectedStore } from "./App.tsx";
+
+import { demo } from "./store/catalog";
 
 const url = import.meta.env.VITE_CONVEX_URL as string | undefined;
 const convex = url ? new ConvexReactClient(url) : null;
-const app = <App />;
-
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    {convex ? <ConvexProvider client={convex}>{app}</ConvexProvider> : app}
+    {convex ? (
+      <ConvexProvider client={convex}>
+        <ConnectedStore />
+      </ConvexProvider>
+    ) : (
+      <App store={demo} />
+    )}
   </StrictMode>,
 );

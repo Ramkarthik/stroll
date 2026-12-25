@@ -1,6 +1,14 @@
 import catalog from "../catalog.json" with { type: "json" };
 
-export type Product = (typeof catalog)[number];
+import type { FunctionReturnType } from "convex/server";
+import type { api } from "../../convex/_generated/api";
+export type Feed = NonNullable<
+  FunctionReturnType<typeof api.catalog.storefront>
+>;
+type Item = Feed["products"][number];
+export const columnOffset = (column = 3) => (column - 3) * 0.55;
+export type Product = (typeof catalog)[number] &
+  Partial<Pick<Item, "side" | "column" | "facings" | "image" | "variants">>;
 export type Point = { x: number; z: number };
 export type Avatar = "Male" | "Female" | "Prefer not to say";
 export const sections = [
@@ -9,7 +17,8 @@ export const sections = [
   { name: "Makeup", x: -4.9, z: 2.45 },
   { name: "Fragrance", x: 0.3, z: 2.45 },
 ] as const;
-export type Section = (typeof sections)[number]["name"];
+export type Section =
+  (typeof sections)[number]["name"] | "Wellness" | "Featured";
 export const stock = (section: Section) =>
   catalog.filter((p) => p.category === section);
 export const entrance = { x: 3.62, z: 4.07 };

@@ -3,7 +3,6 @@ import {
   useEffect,
   useImperativeHandle,
   useMemo,
-  useState,
   type Ref,
   type RefObject,
 } from "react";
@@ -15,16 +14,18 @@ import {
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { advisors, type Advisor } from "./advisor";
 import { ConversationView, nearest, positionSigns } from "./conversationView";
+import { DisplayView, walkingPitch } from "./displayView";
 import { Steering } from "./steering";
 import { architecture } from "./architecture";
-import { bays, interior } from "./interior";
+import type { Storefront } from "./catalog";
+import { interior } from "./interior";
 import { animate, crowd, follow, player, wander, peopleFiles } from "./people";
 import {
   depth,
   distance,
+  columnOffset,
   entrance,
   route,
-  sections,
   walkable,
   width,
   type Product,
@@ -36,12 +37,13 @@ import {
 export interface Controls {
   zoom: (step: number) => void;
   reset: () => void;
-  visit: (section: Section) => void;
+  visit: (section: Section, product?: Product) => void;
   nearest: () => Advisor;
   speak: () => void;
 }
 export type View = "third" | "first" | "map";
 interface Props {
+  store: Storefront;
   view: View;
   avatar: Avatar;
   controls: Ref<Controls>;
@@ -75,12 +77,13 @@ const pointer = new T.Vector2(),
   ray = new T.Raycaster();
 const target = new T.Vector3();
 
-function createWorld(assets: GLTF[]) {
+function createWorld(assets: GLTF[], store: Storefront) {
   const room = architecture(
     assets[peopleFiles.length].scene,
     assets[peopleFiles.length + 1].scene,
+    store.brand,
   );
-  const shop = interior(),
+  const shop = interior(store),
     people = crowd(assets);
   const group = new T.Group();
   group.add(
@@ -117,6 +120,7 @@ function createWorld(assets: GLTF[]) {
   const keys = new Set<string>();
   return {
     room,
+    sections: store.fixtures,
     conversation: new ConversationView(),
     staff: {
       Aisha: people.find((p) => p.advisor === "Aisha")!,
@@ -128,8 +132,9 @@ function createWorld(assets: GLTF[]) {
     mapRotation: mapAngle,
     mapZoom: 1,
     mapScale: 1,
-    pitch: 0.113,
-    tilt: 0.113,
+    display: new DisplayView(store.fixtures, shop.bays),
+    pitch: walkingPitch,
+    tilt: walkingPitch,
     destination: undefined as Point | undefined,
     shop,
     people,
@@ -179,19 +184,23 @@ function storeControls(world: Simulation, hero: Shopper, view: View): Controls {
         world.mapHeading = mapAngle;
         return;
       }
-      world.tilt = 0.113;
+      world.tilt = walkingPitch;
       world.zoom = 1;
       world.steering.face(hero.facing);
     },
-    visit(section) {
-      const s = sections.find((s) => s.name === section)!;
+    visit(section, product) {
+      const s = world.sections.find((s) => s.name === section)!;
       const pos = hero.group.position;
-      const paths = [-1, 1].map((side) =>
-        route(pos, { x: s.x, z: s.z + side * 1.25 }),
+      const sides = product?.side
+        ? [product.side === "front" ? 1 : -1]
+        : [-1, 1];
+      const x = s.x + columnOffset(product?.column);
+      const paths = sides.map((side) =>
+        route(pos, { x, z: s.z + side * 1.25 }),
       );
       const length = (path: Point[]) =>
         path.reduce((sum, p, i) => sum + distance(p, path[i - 1] ?? pos), 0);
-      world.destination = s;
+      world.destination = { x, z: s.z };
       hero.path = paths.sort((a, b) => length(a) - length(b))[0];
     },
   };
@@ -254,6 +263,7 @@ function bindInput(
     let nearest,
       depthAlongRay = Infinity;
     for (const tester of shop.testers) {
+      if (tester.wall && !tester.wall.visible) continue;
       if (ray.ray.intersectBox(tester.box, target)) {
         const length = target.distanceToSquared(ray.ray.origin);
         if (length < depthAlongRay) {
@@ -263,7 +273,7 @@ function bindInput(
       }
     }
 
-    for (const s of sections) {
+    for (const s of world.sections) {
       const box = new T.Box3(
         new T.Vector3(s.x - 1.63, 0, s.z - 0.62),
         new T.Vector3(s.x + 1.63, 1.046, s.z + 0.62),
@@ -293,7 +303,7 @@ function bindInput(
       }
     }
     if (nearest) return nearest;
-    for (const b of bays) {
+    for (const b of shop.bays) {
       if (!(b.left ? shop.left : shop.back).visible) continue;
       const box = b.left
         ? new T.Box3(
@@ -452,7 +462,6 @@ function update(
       world.destination.z - pos.z,
     );
     steering.face(hero.facing);
-    world.tilt = 0.255;
     world.destination = undefined;
   }
   animate(hero, dt, moving ? 1.72 : 0);
@@ -490,7 +499,16 @@ function update(
     const eye = world.eye;
     const first = view === "first";
     eye.aspect = size.width / size.height;
-    eye.fov = (mobile ? 68 : 57) / (first ? world.scale : 1);
+    const display = world.display;
+    display.advance(pos, angle, dt);
+    const close = display.amount;
+    // Keep the user's tilt and zoom separate from the automatic framing.
+    const walkFov = (mobile ? 68 : 57) / (first ? world.scale : 1);
+    eye.fov = T.MathUtils.lerp(
+      walkFov,
+      (portrait ? 59 : 47) / world.scale,
+      close,
+    );
     // Camera boom retracts at walls. Transition into the shopper's eye
     // position when there isn't enough space behind the shoulders.
     const shoulder = mobile ? 0.24 : 0.54;
@@ -520,20 +538,20 @@ function update(
           1,
         );
     const visible = radius * ratio > 0.68;
-    hero.group.visible = visible;
-    const pull = visible ? ratio : 0;
+    const pull = visible ? ratio * (1 - close) : 0;
+    hero.group.visible = visible && close < 0.52;
     eye.position.set(
-      pos.x + pull * bx,
+      pos.x + pull * bx + display.setback * sin,
       1.605 + pull * (0.29 + radius * Math.sin(world.pitch) * 0.66),
-      pos.z + pull * bz,
+      pos.z + pull * bz + display.setback * cos,
     );
-    eye.rotation.set(-world.pitch, angle, 0, "YXZ");
+    eye.rotation.set(-world.pitch - display.pitchOffset, angle, 0, "YXZ");
     eye.updateProjectionMatrix();
     eye.updateMatrixWorld();
     world.room.update(pos, eye, false, dt);
     for (const visitor of world.people) {
       visitor.group.visible =
-        distance(visitor.group.position, eye.position) > 0.49;
+        distance(visitor.group.position, eye.position) > 0.49 + close * 0.86;
     }
     return eye;
   }
@@ -575,8 +593,8 @@ function update(
     const playerScreen = target.set(pos.x, 1.94, pos.z).project(camera).clone();
     for (let i = 0; i < nodes.length; i++) {
       const node = nodes[i] as HTMLElement;
-      const p = sections[i] ?? pos;
-      const isPlayer = i === sections.length;
+      const p = world.sections[i] ?? pos;
+      const isPlayer = i === world.sections.length;
       target.set(p.x, isPlayer ? 1.94 : 1.72, p.z).project(camera);
       const x = ((1 + target.x) * size.width) / 2,
         y = ((1 - target.y) * size.height) / 2;
@@ -617,6 +635,7 @@ function installEnvironment(
 }
 
 function Scene({
+  store,
   avatar,
   controls,
   labels,
@@ -629,7 +648,7 @@ function Scene({
 }: Props) {
   const { gl, scene } = useThree();
   const assets = useLoader(GLTFLoader, files);
-  const [world] = useState(() => createWorld(assets));
+  const world = useMemo(() => createWorld(assets, store), [assets, store]);
   const hero = useMemo(() => player(assets, avatar), [avatar, assets]);
   useEffect(() => installEnvironment(gl, scene, world), [scene, gl, world]);
 

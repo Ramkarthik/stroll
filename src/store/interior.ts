@@ -1,14 +1,15 @@
 import * as T from "three";
 import {
   checkout,
+  columnOffset,
   depth,
   sections,
-  stock,
   trees,
   width,
   type Product,
   type Section,
 } from "./layout";
+import { collection, type Storefront } from "./catalog";
 import { lightbox } from "./architecture";
 import {
   Model,
@@ -37,7 +38,7 @@ const contact = new T.MeshBasicMaterial({
 });
 const tags = new Map<string, T.Material>();
 function tag(p: Product, price = false) {
-  const key = p.id + price;
+  const key = [p.id, price, p.price, p.image].join("/");
   if (!tags.has(key)) {
     const map = texture(384, price ? 118 : 320, (c) => {
       c.fillStyle = "#fff9ef";
@@ -51,7 +52,7 @@ function tag(p: Product, price = false) {
         c.fillText("$" + p.price, 192, 92);
       } else {
         c.font = "62px Georgia";
-        c.fillText("LUMIÈRE", 192, 102, 353);
+        c.fillText(p.variants ? "OSMOSIS" : "LUMIÈRE", 192, 102, 353);
         c.font = "30px Georgia";
         c.fillText(p.name, 192, 188, 352);
         c.font = "21px sans-serif";
@@ -63,7 +64,7 @@ function tag(p: Product, price = false) {
   return tags.get(key)!;
 }
 const half = Math.PI / 2;
-export const bays: { name: Section; x: number; left: boolean }[] = [
+const demoBays: { name: Section; x: number; left: boolean }[] = [
   { name: "Makeup", x: -3.37, left: true },
   { name: "Skincare", x: 0, left: true },
   { name: "Skincare", x: 3.37, left: true },
@@ -190,8 +191,15 @@ function packageModel(
   }
 }
 
-function bay(m: Model, x: number, w: number, name: Section, arch: boolean) {
-  const products = stock(name);
+function bay(
+  m: Model,
+  x: number,
+  w: number,
+  name: Section,
+  arch: boolean,
+  products: Product[],
+  testers: Tester[],
+) {
   if (arch) {
     for (const [i, col] of [brass, glow, "#edbfab"].entries()) {
       m.slab(
@@ -250,23 +258,50 @@ function bay(m: Model, x: number, w: number, name: Section, arch: boolean) {
     m.box(brass, x, y - 0.009, 0.75, span, 0.028, 0.014);
     m.box(glow, x, y + 0.055, 0.345, span - 0.035, 0.048, 0.09);
     if (row < 3) m.box(glow, x, y + 0.454, 0.34, span - 0.03, 0.059, 0.083);
-    for (let i = 0; i < 12; i++) {
-      const offset = i - 5.5;
-      const p = products[(Math.floor(i / 3) + row) % 4];
-      packageModel(
-        m,
-        p,
-        x + (offset * span) / 12.4,
-        y + 0.034,
-        0.567,
-        1.12,
-        row % 2 === 0 ? i % 6 < 3 : i % 6 >= 3,
-      );
+    const spacing = span / 4;
+    for (let i = 0; i < 4; i++) {
+      const p = products[(i + row * 4) % products.length];
+      const center = x + (i - 1.5) * spacing;
+      const boxed = (row + i) % 2 === 0;
+      const offset = spacing * 0.35;
+      for (const side of [-1, 1]) {
+        packageModel(
+          m,
+          p,
+          center + side * offset,
+          y + 0.034,
+          0.567,
+          0.98,
+          boxed,
+        );
+      }
+      if (p.image) {
+        const card = Math.min(0.26, spacing * 0.42);
+        m.box(brass, center, y + 0.17, 0.57, card + 0.012, 0.272, 0.024);
+        m.decal(photoCard(p), center, y + 0.17, 0.584, card, card);
+      } else {
+        packageModel(m, p, center, y + 0.034, 0.567, 0.98, boxed);
+      }
+      m.decal(tag(p, true), center, y - 0.012, 0.76, 0.31, 0.095);
+      testers.push({
+        section: p.category as Section,
+        product: p,
+        box: new T.Box3().setFromCenterAndSize(
+          new T.Vector3(center, y + 0.155, 0.622),
+          new T.Vector3(spacing - 0.01, 0.434, 0.29),
+        ),
+      });
     }
   }
   lettering(m.group, name.toUpperCase(), x, 2.9, 0.374, 1.84, 0.25, "#613b2d");
 }
-function wall(left: boolean) {
+function wall(
+  left: boolean,
+  store: Storefront,
+  bays: typeof demoBays,
+  allTesters: Tester[],
+) {
+  const testers: Tester[] = [];
   const m = new Model();
   const w = left ? depth : width;
   m.box("#f3deca", 0, 1.84, 0, w, 3.68, 0.32);
@@ -275,7 +310,15 @@ function wall(left: boolean) {
   m.box(brass, 0, 3.55, 0.24, w, 0.034, 0.13);
   m.box(glow, 0, 3.51, 0.245, w, 0.046, 0.115);
   for (const b of bays.filter((b) => b.left === left))
-    bay(m, b.x, left ? 2.99 : 2.65, b.name, left);
+    bay(
+      m,
+      b.x,
+      left ? 2.99 : 2.65,
+      b.name,
+      left,
+      collection(store, b.name),
+      testers,
+    );
   if (!left) {
     // A lightbox between the wall displays and a ribbed plaster feature behind the till.
     m.box(brass, -4.02, 1.82, 0.2, 2.2, 3.19, 0.16);
@@ -288,7 +331,7 @@ function wall(left: boolean) {
       const x = 2.83 + i * 0.096;
       if (x < 3.59 || x > 7.67) m.cyl(ash, x, 1.8, 0.21, 0.044, 3.41);
     }
-    lettering(m.group, "LUMIÈRE", 5.63, 2.35, 0.259, 3.91, 0.67, "#fff9e8");
+    lettering(m.group, store.brand, 5.63, 2.35, 0.259, 3.91, 0.67, "#fff9e8");
     lettering(m.group, "BEAUTY", 5.63, 1.87, 0.253, 1.44, 0.22, "#fff9e8");
     for (const x of [3.64, 7.89]) {
       m.cyl(brass, x, 3.44, 1.22, 0.024, 2.1, 1, 0, half);
@@ -302,6 +345,13 @@ function wall(left: boolean) {
     group.rotation.y = half;
     group.position.x = -width / 2;
   } else group.position.z = -depth / 2;
+  // Shelf packages are laid out in wall-local space, unlike the islands.
+  group.updateMatrix();
+  for (const tester of testers) {
+    tester.box.applyMatrix4(group.matrix);
+    tester.wall = group;
+    allTesters.push(tester);
+  }
   return group;
 }
 
@@ -364,11 +414,35 @@ function floor() {
 
 // Store one pick volume per group of matching testers as the display is built.
 export interface Tester {
+  wall?: T.Group;
   box: T.Box3;
   section: Section;
   product: Product;
 }
-function island(m: Model, s: (typeof sections)[number], testers: Tester[]) {
+const cards = new Map<string, T.Material>();
+function photoCard(product: Product) {
+  if (!product.image) return tag(product);
+  const saved = cards.get(product.image);
+  if (saved) return saved;
+  const material = new T.MeshBasicMaterial({
+    color: 0xfffaf4,
+    map: (tag(product) as T.MeshStandardMaterial).map,
+  });
+  new T.TextureLoader().load(product.image, (map) => {
+    map.colorSpace = T.SRGBColorSpace;
+    material.map = map;
+    material.needsUpdate = true;
+  });
+  cards.set(product.image, material);
+  return material;
+}
+
+function island(
+  m: Model,
+  s: Storefront["fixtures"][number],
+  testers: Tester[],
+  products: Product[],
+) {
   function tester(
     product: Product,
     x: number,
@@ -378,12 +452,12 @@ function island(m: Model, s: (typeof sections)[number], testers: Tester[]) {
   ) {
     const box = new T.Box3().setFromCenterAndSize(
       new T.Vector3(x, y + h / 2, z),
-      new T.Vector3(0.59, h, 0.28),
+      new T.Vector3(products.length === 10 ? 0.54 : 0.59, h, 0.28),
     );
-    testers.push({ box, section: s.name, product });
+    testers.push({ box, section: product.category as Section, product });
   }
   const { x, z, name } = s;
-  const products = stock(name);
+
   for (const side of [-1, 1]) {
     const mark = texture(1024, 188, (c) => {
       c.fillStyle = "#fff5db";
@@ -424,6 +498,34 @@ function island(m: Model, s: (typeof sections)[number], testers: Tester[]) {
   m.slab(brass, x, 0.91, z, 3.19, 0.042, 1.17, 0.22);
   m.slab(ivory, x, 0.986, z, 3.28, 0.12, 1.27, 0.24);
   m.slab(ivory, x, 1.125, z, 2.85, 0.157, 0.53, 0.12);
+  if (products.length === 10) {
+    // Two rows of five shelf groups, with a photo card facing each aisle.
+    for (const p of products) {
+      const side = p.side === "front" ? 1 : -1;
+      const px = x + columnOffset(p.column);
+      const pz = z + side * 0.41;
+      tester(p, px, 1.05, pz, 0.33);
+      const count = p.facings ?? 3;
+      for (let i = 0; i < count; i++)
+        packageModel(
+          m,
+          p,
+          px + (i - (count - 1) / 2) * 0.17,
+          1.051,
+          pz,
+          0.92,
+          /brush|kit/i.test(p.name),
+        );
+      const face = side === 1 ? 0 : Math.PI;
+      m.box(brass, px, 1.104, z + side * 0.556, 0.334, 0.107, 0.02);
+      m.decal(tag(p, true), px, 1.104, z + side * 0.568, 0.32, 0.099, face);
+      m.box(brass, px, 1.415, z + side * 0.012, 0.434, 0.434, 0.022);
+      const image = photoCard(p);
+      m.decal(image, px, 1.415, z + side * 0.025, 0.41, 0.41, face);
+      tester(p, px, 1.21, z + side * 0.141, 0.43);
+    }
+    return;
+  }
   for (let i = 0; i < 4; i++) {
     const px = x + (i - 1.5) * 0.677;
     for (const side of [-1, 1]) {
@@ -469,7 +571,7 @@ function plant(m: Model, x: number, z: number, s: number) {
   m.cyl("#563a29", x, 0.684 * s, z, 0.382 * s, 0.025);
 }
 
-function till(m: Model) {
+function till(m: Model, brand: string) {
   const { x, z } = checkout;
   m.slab(brass, x, 0.07, z, 3.99, 0.14, 0.94, 0.17);
   m.slab(ash, x, 0.56, z, 4.08, 0.91, 1, 0.18);
@@ -481,22 +583,13 @@ function till(m: Model) {
     m.box("#514447", x + dx, 1.18, z, 0.32, 0.055, 0.2);
     m.cyl("#403238", x + dx, 1.27, z, 0.033, 0.18);
     m.box("#272226", x + dx, 1.385, z, 0.5, 0.282, 0.065, true, 0, -0.19);
-    lettering(
-      m.group,
-      "LUMIÈRE",
-      x + dx,
-      1.38,
-      z + 0.04,
-      0.23,
-      0.044,
-      "#fef6e3",
-    );
+    lettering(m.group, brand, x + dx, 1.38, z + 0.04, 0.23, 0.044, "#fef6e3");
     m.box("#766365", x + dx, 1.202, z + 0.32, 0.17, 0.089, 0.21, true);
   }
   for (let i = 0; i < 2; i++) {
     lettering(
       m.group,
-      "LUMIÈRE",
+      brand,
       x + 1.5 + i * 0.18,
       1.343,
       z + i * 0.19 + 0.089,
@@ -613,11 +706,17 @@ function lounge(m: Model) {
   }
 }
 
-export function interior() {
+export function interior(store: Storefront) {
+  const bays = demoBays.map((b) => ({
+    ...b,
+    name: store.fixtures[sections.findIndex((s) => s.name === b.name)].name,
+  }));
   const m = new Model();
   const testers: Tester[] = [];
-  sections.forEach((s) => island(m, s, testers));
-  till(m);
+  store.fixtures.forEach((s) =>
+    island(m, s, testers, collection(store, s.name)),
+  );
+  till(m, store.brand);
   lounge(m);
   trees.forEach(({ x, z }, i) =>
     plant(m, x, z, i === 0 ? 1.02 : i === 2 ? 0.86 : 0.8),
@@ -626,7 +725,8 @@ export function interior() {
     testers,
     floor: floor(),
     fixtures: m.finish(),
-    left: wall(true),
-    back: wall(false),
+    bays,
+    left: wall(true, store, bays, testers),
+    back: wall(false, store, bays, testers),
   };
 }

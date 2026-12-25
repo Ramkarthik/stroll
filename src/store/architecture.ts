@@ -52,7 +52,7 @@ function glass(w: number, h: number) {
 }
 const bronze = "#43302a",
   doorWidth = 1.46;
-function slidingDoor(sign: number) {
+function slidingDoor(sign: number, brand: string) {
   const m = new Model();
   for (const side of [-1, 1]) {
     m.box(brass, (side * doorWidth) / 2, 1.58, 0, 0.034, 3.16, 0.054);
@@ -66,7 +66,7 @@ function slidingDoor(sign: number) {
     c.font = "34px Georgia";
     c.letterSpacing = "9px";
     c.fillStyle = "#ffffffce";
-    c.fillText("LUMIÈRE", 256, 52);
+    c.fillText(brand, 256, 52);
     c.fillRect(0, 4, 512, 2);
     c.fillRect(0, 74, 512, 2);
   });
@@ -156,12 +156,12 @@ function storefront() {
   return { front, side: side.finish() };
 }
 
-export function architecture(ceiling: T.Group, plant: T.Group) {
+export function architecture(ceiling: T.Group, plant: T.Group, brand: string) {
   const shell = new T.Group();
   const facade = storefront();
   const roof = ceiling.clone();
   shell.add(roof, facade.front, facade.side);
-  const doors = [slidingDoor(-1), slidingDoor(1)];
+  const doors = [slidingDoor(-1, brand), slidingDoor(1, brand)];
   const reflection = polish();
   shell.add(...doors, reflection);
   const greenery = new T.Group();

@@ -2,14 +2,16 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowUp, Footprints, MessageCircle, X } from "lucide-react";
 import { answer, greet, type Advisor, type Reply } from "./store/advisor";
 import type { Product, Section } from "./store/layout";
+import type { Storefront } from "./store/catalog";
 import "./conversation.css";
 
 interface Props {
+  store: Storefront;
   name: Advisor;
   product?: Product;
   close: () => void;
   speak: () => void;
-  visit: (section: Section) => void;
+  visit: (section: Section, product?: Product) => void;
 }
 
 interface Turn {
@@ -18,6 +20,7 @@ interface Turn {
 }
 
 export default function Conversation({
+  store,
   name,
   product,
   close,
@@ -25,7 +28,7 @@ export default function Conversation({
   visit,
 }: Props) {
   const [turns, setTurns] = useState<Turn[]>(() => [
-    { reply: greet(name, product) },
+    { reply: greet(name, product, store) },
   ]);
   const [input, setInput] = useState("");
   const [pending, setPending] = useState("");
@@ -42,12 +45,12 @@ export default function Conversation({
   useEffect(() => {
     if (!pending) return;
     const id = window.setTimeout(() => {
-      const reply = answer(pending, last);
+      const reply = answer(pending, last, store);
       setTurns((t) => [...t, { question: pending, reply }]);
       setPending("");
     }, 480);
     return () => clearTimeout(id);
-  }, [pending, last]);
+  }, [pending, last, store]);
   function send(message: string) {
     if (pending || !message.trim()) return;
     setPending(message.trim());
@@ -82,7 +85,7 @@ export default function Conversation({
             {reply.section && (
               <button
                 className="direction"
-                onClick={() => visit(reply.section!)}
+                onClick={() => visit(reply.section!, reply.product)}
               >
                 <Footprints />
                 <span>

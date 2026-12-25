@@ -886,3 +886,52 @@ input {
     font-size: 12px;
   }
 }
+.catalog-photo {
+  object-fit: contain;
+  background: white;
+  padding: 0;
+  min-width: 0;
+}
+.product {
+  min-width: 0;
+}
+.cart-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+.cart-line img {
+  width: 60px;
+  height: 60px;
+  object-fit: contain;
+  border-radius: 10px;
+}
+.cart-line div {
+  flex: 1;
+}
+.cart-line p {
+  font-size: 13px;
+  margin: 4px 0;
+}
+.cart-line button {
+  background: #f7f0ea;
+  width: 30px;
+  height: 30px;
+}
+.cart-line svg {
+  width: 15px;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+@media (max-width: 540px) {
+  .actions button span {
+    display: none;
+  }
+  .actions button {
+    padding: 0 9px;
+  }
+}
