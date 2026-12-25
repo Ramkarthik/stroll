@@ -57,12 +57,13 @@ export function reviewCart(store: Storefront, lines: CartLine[]) {
         Number.isSafeInteger(line.quantity) &&
         line.quantity > 0,
     );
-  const path = lines
-    .map((l) => l.shopifyVariantId + ":" + l.quantity)
-    .join(",");
-  const url = store.cartEndpoint + "/" + path + "?continue_to=/cart";
   return {
     items,
-    url: store.cartEndpoint && valid && url.length <= 2048 ? url : null,
+    valid,
+    total: items.reduce(
+      (total, { variant, line }) =>
+        total + Number(variant?.price ?? 0) * line.quantity,
+      0,
+    ),
   };
 }

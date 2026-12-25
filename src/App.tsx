@@ -2,11 +2,12 @@ import { useAction, useQuery } from "convex/react";
 import { api } from "../convex/_generated/api";
 import CampaignStudio from "./CampaignStudio";
 import {
-  holiday,
+  radiance,
   campaignStore,
   readCampaign,
-  osmosis,
+  interlude,
 } from "./store/campaign";
+import { SharedVisit, SharePanel } from "./SharedVisit";
 import { useCart } from "./useCart";
 import {
   Component,
@@ -42,8 +43,8 @@ import {
   Search,
   SprayCan,
   ShoppingBag,
+  Share2,
   Sparkles,
-  Leaf,
   UserRound,
   X,
 } from "lucide-react";
@@ -52,25 +53,26 @@ import { advisors, type Advisor, type Chat } from "./store/advisor";
 import {
   fromConvex,
   collection,
+  displayStock,
   optionName,
   variantDetails,
+  viewedProduct,
   type Storefront,
 } from "./store/catalog";
 import { Cart } from "./Cart";
 import { type Avatar, type Product, type Section } from "./store/layout";
-import type { Controls, View } from "./store/World";
+import type { Controls, View, Friend } from "./store/World";
 const World = lazy(() => import("./store/World"));
 
 const icons = {
   Skincare: Droplets,
   Makeup: Brush,
   Haircare: Flower2,
-  Wellness: Leaf,
   Featured: Sparkles,
   Fragrance: SprayCan,
 };
 const avatars: Avatar[] = ["Male", "Female", "Prefer not to say"];
-type Panel = "cart" | "products" | "avatar" | "help";
+type Panel = "share" | "cart" | "products" | "avatar" | "help";
 
 function Dialog({
   title,
@@ -149,8 +151,48 @@ function Pack({ product: p }: { product: Product }) {
           className="cap"
           style={p.shape === "lip" ? { backgroundColor: p.color } : undefined}
         />
-        <span>{p.variants ? "OSMOSIS" : "LUMIÈRE"}</span>
+        <span>{p.variants ? "LITTLE INTERLUDE" : "LUMIÈRE"}</span>
       </div>
+    </div>
+  );
+}
+
+function FriendActivity({
+  friends,
+  store,
+  open,
+  self,
+}: {
+  friends: Friend[];
+  store: Storefront;
+  open: (product: Product) => void;
+  self?: string;
+}) {
+  const cards = friends.map(({ id, name, viewing }) => {
+    const product = viewedProduct(store, viewing);
+    if (!product) return self ? <span key={id}>{name}</span> : null;
+    return (
+      <button className="friend-item" key={id} onClick={() => open(product)}>
+        <Pack product={product} />
+        <span>
+          <small>
+            <b>{name}</b> is viewing
+          </small>
+          <strong>{product.name}</strong>
+          <small>
+            ${product.price}
+            {product.size !== "Standard" && " · " + product.size}
+          </small>
+        </span>
+        <ChevronRight aria-hidden="true" />
+      </button>
+    );
+  });
+  if (!self && !cards.some(Boolean)) return null;
+  return (
+    <div className={self ? "visit-names" : "visit-inline"} aria-live="polite">
+      {self && <span>{self} (you)</span>}
+      {cards}
     </div>
   );
 }
@@ -162,12 +204,16 @@ function Products({
   setCategory,
   visit,
   ask,
+  friends,
+  onView,
   initial,
 }: {
   store: Storefront;
   add: (product: string, variant: string) => void;
   category?: Section;
   initial?: Product;
+  friends?: Friend[];
+  onView?: (selection: Friend["viewing"]) => void;
   setCategory: (s?: Section) => void;
   visit?: (s: Section, product?: Product) => void;
   ask?: (product: Product) => void;
@@ -186,17 +232,39 @@ function Products({
     item?.variants?.[0];
   const selected =
     item && variant ? { ...item, ...variantDetails(item, variant) } : item;
+  const productId = selected?.id;
+  const optionId = variant?.id;
+  useEffect(() => {
+    if (!onView || !productId) return;
+    onView({ productId, variantId: optionId });
+    return () => onView(null);
+  }, [onView, productId, optionId]);
+  const activity = friends && (
+    <FriendActivity
+      friends={friends}
+      store={store}
+      open={(p) => {
+        setCategory(p.featured ? "Featured" : (p.category as Section));
+        setSearch("");
+        choose(p.id);
+        setVariantId(p.variantId);
+      }}
+    />
+  );
   const top = useRef<HTMLDivElement>(null);
   useEffect(() => {
     top.current?.closest("dialog, .fallback")?.scrollTo(0, 0);
   }, [choice]);
   const products = collection(store, category).filter((p) =>
-    p.name.toLowerCase().includes(search.trim().toLowerCase()),
+    [p.name, p.description.split(".")[0], p.category].some((value) =>
+      value.toLowerCase().includes(search.trim().toLowerCase()),
+    ),
   );
   if (selected)
     return (
       <>
         <div ref={top} />
+        {activity}
         <button className="back" onClick={() => select(undefined)}>
           <ArrowLeft />
           Back to {category ?? "products"}
@@ -259,6 +327,7 @@ function Products({
     );
   return (
     <>
+      {activity}
       <label className="search">
         <Search />
         <input
@@ -353,10 +422,10 @@ function CatalogFallback({ store }: StoreProps) {
 export default function App({ store }: StoreProps) {
   const params = new URLSearchParams(location.search);
   const campaign = readCampaign(params);
-  const base = store.brand === "OSMOSIS" ? store : osmosis;
-  if (params.has("studio")) return <CampaignStudio store={base} />;
+
+  if (params.has("studio")) return <CampaignStudio store={store} />;
   if (campaign) {
-    const shop = campaignStore(base, campaign);
+    const shop = campaignStore(store, campaign);
     if (!collection(shop, "Featured").length)
       return (
         <div className="loading">
@@ -408,17 +477,60 @@ function Banner({ store, open }: { store: Storefront; open?: () => void }) {
 function Store({ store }: StoreProps) {
   const cart = useCart(store.campaign?.ids);
   const [view, setView] = useState<View>("third");
+  const [name, setName] = useState("");
+  const [nearby, setNearby] = useState<Section>();
+  const [dismissed, setDismissed] = useState(false);
+  const approach = useCallback((section?: Section) => {
+    setNearby(section);
+    setDismissed(false);
+  }, []);
   const controls = useRef<Controls>(null);
   const labels = useRef<HTMLDivElement>(null);
+  const viewing = useRef<Friend["viewing"]>(null);
+  const shareView = useCallback((selection: Friend["viewing"]) => {
+    viewing.current = selection;
+  }, []);
+  const [friends, setFriends] = useState<Friend[]>([]);
+  const together = friends.length > 0;
+  const [status, setStatus] = useState("Connecting…");
+  const [room, setRoom] = useState<string>();
+  const invite = location.hash.match(/^#visit=([a-f0-9-]{36})$/)?.[1];
   const [avatar, setAvatar] = useState<Avatar>("Prefer not to say");
-  const [panel, setPanel] = useState<Panel>();
+  const [panel, setPanel] = useState<Panel | undefined>(
+    invite && store.sharedVisits ? "share" : undefined,
+  );
+  const members = useRef<string[]>([]);
+  const updateFriends = useCallback(
+    (rows: Friend[]) => {
+      if (rows.some((friend) => !members.current.includes(friend.id))) {
+        setPanel((current) => (current === "share" ? undefined : current));
+      }
+      members.current = rows.map((friend) => friend.id);
+      setFriends(rows);
+    },
+    [setPanel],
+  );
+  const visitStatus = useCallback(
+    (next: string) => {
+      setStatus(next);
+      if (next === "Visit full") {
+        setRoom(undefined);
+        updateFriends([]);
+        setPanel("share");
+      }
+    },
+    [setPanel, setRoom, setStatus, updateFriends],
+  );
   const [category, setCategory] = useState<Section>();
   const [initial, setInitial] = useState<Product>();
-  const browse = useCallback((section?: Section, product?: Product) => {
-    setInitial(product);
-    setCategory(section);
-    setPanel("products");
-  }, []);
+  const browse = useCallback(
+    (section?: Section, product?: Product) => {
+      setInitial(product);
+      setCategory(section);
+      setPanel("products");
+    },
+    [setCategory, setInitial, setPanel],
+  );
   const signs = useRef<HTMLDivElement>(null);
   const [chat, setChat] = useState<Chat>();
   const talk = useCallback(
@@ -445,6 +557,8 @@ function Store({ store }: StoreProps) {
     <main style={theme(store)} className={view === "map" ? "map" : "immersive"}>
       <Suspense fallback={<div className="loading">Opening {store.name}…</div>}>
         <World
+          friends={friends}
+          onNearby={approach}
           store={store}
           view={view}
           controls={controls}
@@ -457,6 +571,17 @@ function Store({ store }: StoreProps) {
           talk={talk}
         />
       </Suspense>
+      {room && (
+        <SharedVisit
+          room={room}
+          name={name}
+          viewing={viewing}
+          avatar={avatar}
+          controls={controls}
+          onFriends={updateFriends}
+          setStatus={visitStatus}
+        />
+      )}
       <div className="advisors" ref={signs}>
         {advisors.map((name) => (
           <button
@@ -484,7 +609,12 @@ function Store({ store }: StoreProps) {
             </button>
           );
         })}
-        <div className="you">You</div>
+        <div className="you">{together ? name : "You"}</div>
+        {friends.map((friend) => (
+          <div className="you friend" key={friend.id}>
+            {friend.name}
+          </div>
+        ))}
       </div>
       <header>
         <div className="identity">
@@ -528,6 +658,18 @@ function Store({ store }: StoreProps) {
               {cart.count}
             </button>
           )}
+          {store.sharedVisits && (
+            <button
+              className="surface share-action"
+              aria-label="Invite"
+              title="Invite"
+              onClick={() => setPanel("share")}
+            >
+              <Share2 />
+              <span>Invite</span>
+              {room && <b aria-label={status}>{friends.length + 1}</b>}
+            </button>
+          )}
           <button
             className="primary"
             aria-label="My avatar"
@@ -538,6 +680,67 @@ function Store({ store }: StoreProps) {
           </button>
         </div>
       </header>
+      {together && (
+        <FriendActivity
+          friends={friends}
+          self={name}
+          store={store}
+          open={(p) =>
+            browse(p.featured ? "Featured" : (p.category as Section), p)
+          }
+        />
+      )}
+      {nearby && !dismissed && !chat && !panel && (
+        <aside
+          className="nearby"
+          aria-label={nearby + " products"}
+          key={nearby}
+        >
+          <div className="panel-title">
+            <h2>{nearby}</h2>
+            <button
+              aria-label="Close nearby products"
+              onClick={() => setDismissed(true)}
+            >
+              <X />
+            </button>
+          </div>
+          <div className="nearby-list">
+            {displayStock(store, nearby).map((product) => (
+              <button
+                key={product.id}
+                className="product"
+                onClick={() => browse(nearby, product)}
+              >
+                <Pack product={product} />
+                <strong>{product.name}</strong>
+                <span>
+                  ${product.price} · {product.size}
+                </span>
+              </button>
+            ))}
+          </div>
+        </aside>
+      )}
+      <nav className="quick-visit" aria-label="Walk to a display">
+        {(["Featured", ...store.categories] as Section[]).map((section) => {
+          const Icon = icons[section];
+          return (
+            <button
+              key={section}
+              onClick={() => {
+                visit(
+                  section,
+                  displayStock(store, section).find((p) => p.side === "front"),
+                );
+              }}
+            >
+              <Icon />
+              {section}
+            </button>
+          );
+        })}
+      </nav>
       <footer>
         <button
           className="surface icon"
@@ -638,6 +841,8 @@ function Store({ store }: StoreProps) {
               : panel
                 ? {
                     avatar: "My avatar",
+                    share:
+                      invite && !room ? "Join shared visit" : "Invite friends",
                     cart: "Your cart",
                     products: "Products",
                     help: "Exploring the store",
@@ -646,6 +851,35 @@ function Store({ store }: StoreProps) {
           }
           close={close}
         >
+          {panel === "share" && (
+            <SharePanel
+              room={room}
+              invite={invite}
+              status={status}
+              choices={avatars}
+              count={friends.length + 1}
+              retry={status === "Visit full" ? { name, avatar } : undefined}
+              join={(id, visitorName, gender) => {
+                setAvatar(gender);
+                setName(visitorName);
+                history.replaceState(null, "", "#visit=" + id);
+                setStatus("Connecting…");
+                setRoom(id);
+                if (invite) close();
+              }}
+              leave={() => {
+                setRoom(undefined);
+                updateFriends([]);
+                setName("");
+                history.replaceState(
+                  null,
+                  "",
+                  location.pathname + location.search,
+                );
+                close();
+              }}
+            />
+          )}
           {panel === "avatar" && (
             <>
               <p>Choose how you appear in the store.</p>
@@ -678,6 +912,8 @@ function Store({ store }: StoreProps) {
                 cart.update(p, v, 1);
                 setPanel("cart");
               }}
+              friends={friends}
+              onView={room && !chat ? shareView : undefined}
               initial={initial}
               category={category}
               setCategory={setCategory}
@@ -689,10 +925,10 @@ function Store({ store }: StoreProps) {
             <div className="guide">
               <h3>Collections</h3>
               <p>
-                <a href={store.campaign ? "/" : "?campaign=" + holiday.slug}>
+                <a href={store.campaign ? "/" : "?campaign=" + radiance.slug}>
                   {store.campaign
                     ? "Return to the regular store"
-                    : holiday.title}
+                    : radiance.title}
                 </a>
               </p>
               <p>
@@ -706,16 +942,20 @@ function Store({ store }: StoreProps) {
               </p>
               <h3>Walk around</h3>
               <p>
-                Click or tap an open spot on the floor. You can also move with
-                WASD or the arrow keys. The camera follows your turns. Press A
-                or D to turn left or right, S to turn around, and W to continue
-                forward. The map stays oriented as you walk.
+                Tap the floor to walk and swipe to look around. On phones, tap a
+                department to walk there automatically.{" "}
+                <span className="keyboard">
+                  You can also move with WASD or the arrow keys. The camera
+                  follows your turns. Press A or D to turn left or right, S to
+                  turn around, and W to continue forward. The map stays oriented
+                  as you walk.
+                </span>
               </p>
               <h3>See what’s on the shelf</h3>
               <p>
-                Face a nearby shelf or table for a closer look. Turn or walk
-                away to return to your previous view. Select a product for
-                details or a display label to browse the collection.
+                Walk up to a shelf or table to see its products. Walk away to
+                hide the list. Select a product for details or a display label
+                to browse the collection.
               </p>
               <h3>Change your view</h3>
               <p>
@@ -725,15 +965,16 @@ function Store({ store }: StoreProps) {
               </p>
               <h3>Meet the team</h3>
               <p>
-                Select a speech bubble or press E to talk to a beauty advisor.
-                You can also choose Ask help on a product.{" "}
+                Select a speech bubble{" "}
+                <span className="keyboard">or press E </span>to talk to a beauty
+                advisor. You can also choose Ask help on a product.{" "}
                 {store.voice &&
                   "Tap the mic to start and tap again to send, or hold while speaking and release to send. AssemblyAI transcribes your audio and voices a short reply. Typed messages stay silent. "}
                 {store.askAdvisor
                   ? "AI replies use the store catalog. Avoid sharing personal details. "
                   : "Replies are scripted. "}
                 {store.cartEndpoint
-                  ? "Checkout opens the merchant’s Shopify cart."
+                  ? "Checkout is a simulation. No order will be placed."
                   : "Checkout is unavailable in this preview."}
               </p>
             </div>
@@ -753,29 +994,14 @@ export function ConnectedStore() {
     () =>
       feed && {
         ...fromConvex(feed),
+        sharedVisits: feed.sharedVisits,
         askAdvisor,
         voice: { transcribe, synthesize },
       },
     [feed, askAdvisor, transcribe, synthesize],
   );
-  if (
-    !store &&
-    readCampaign(new URLSearchParams(location.search))?.slug === holiday.slug
-  )
-    return <App store={osmosis} />;
-  if (
-    store === null &&
-    (new URLSearchParams(location.search).has("studio") ||
-      readCampaign(new URLSearchParams(location.search)))
-  )
-    return <App store={osmosis} />;
-  if (!store)
-    return (
-      <div className="loading">
-        {store === null
-          ? "The store is being stocked."
-          : "Opening Osmosis Beauty…"}
-      </div>
-    );
+  if (store === undefined)
+    return <div className="loading">Opening Little Interlude…</div>;
+  if (!store) return <App store={interlude} />;
   return <App store={store} />;
 }

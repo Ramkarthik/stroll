@@ -8,14 +8,13 @@ import {
   type QueryCtx,
 } from "./_generated/server";
 import {
-  arrange,
+  placement as placeProduct,
   categories,
   checkSample,
   domain,
   pageFacts,
-  perSide,
   searchable,
-} from "./osmosis";
+} from "./shop";
 import { sampleProduct } from "./schema";
 import type { Id } from "./_generated/dataModel";
 
@@ -72,21 +71,7 @@ export const publish = internalMutation({
     );
     for (const category of categories) {
       const group = products.filter((p) => p.category === category);
-      const occupied = new Map<string, number>();
-      for (const p of group) {
-        const old = oldProducts.get(p.shopifyProductId);
-        const place = old && oldPlacements.get(old._id);
-        if (place?.fixtureKey === category)
-          occupied.set(
-            p.shopifyProductId,
-            place.startColumn - 1 + (place.side === "back" ? perSide : 0),
-          );
-      }
-      const slots = arrange(
-        group.map((p) => p.shopifyProductId),
-        occupied,
-      );
-      for (const { variants, gallery, ...p } of group) {
+      for (const [slot, { variants, gallery, ...p }] of group.entries()) {
         const doc = {
           storeId,
           ...p,
@@ -117,16 +102,15 @@ export const publish = internalMutation({
           else await ctx.db.insert("variants", fields);
           oldVariants.delete(variant.shopifyVariantId);
         }
-        const slot = slots.get(p.shopifyProductId)!;
-        const side = slot < perSide ? ("front" as const) : ("back" as const);
+        const { side, column, facings } = placeProduct(category, slot);
         const placement = {
           storeId,
           productId,
           fixtureKey: category,
           side,
           shelf: 1,
-          startColumn: (slot % perSide) + 1,
-          facings: 3,
+          startColumn: column,
+          facings,
           depth: 1,
         };
         const prior = oldPlacements.get(productId);
@@ -171,6 +155,7 @@ export const storefront = query({
     );
     return {
       name: store.name,
+      sharedVisits: true,
       cartEndpoint: store.cartEndpoint,
       sections: store.sections,
       products: placements.map((place) => {

@@ -21,8 +21,7 @@ export const sections = [
   { name: "Makeup", x: -4.9, z: 2.45 },
   { name: "Fragrance", x: 0.3, z: 2.45 },
 ] as const;
-export type Section =
-  (typeof sections)[number]["name"] | "Wellness" | "Featured";
+export type Section = (typeof sections)[number]["name"] | "Featured";
 export const stock = (section: Section) =>
   catalog.filter((p) => p.category === section);
 export const entrance = { x: 3.62, z: 4.07 };

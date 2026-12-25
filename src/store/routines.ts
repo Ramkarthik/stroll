@@ -9,7 +9,7 @@ import {
 } from "./advisorSession.ts";
 
 const types: Partial<Record<Role, RegExp>> = {
-  Cleanse: /\b(cleanse|cleansers?|face wash|cleansing milk)\b/i,
+  Cleanse: /\b(cleanse|cleansers?|face wash|cleansing (?:milk|balm))\b/i,
   Prep: /\b(essence|toner|mist)\b/i,
   Treat: /\b(serums?|treatment)\b/i,
   Moisturize: /\b(moisturi[sz](?:ers?|e)|cream|weightless moisture)\b/i,
@@ -24,8 +24,15 @@ const types: Partial<Record<Role, RegExp>> = {
 };
 const roles = Object.keys(types) as Role[];
 function roleOf(p: Product) {
-  if (p.category === "Wellness" || /brush/i.test(p.name)) return;
-  if (p.category === "Makeup" && /primer/i.test(p.name)) return "Base";
+  if (/brush/i.test(p.name)) return;
+  if (
+    p.category === "Makeup" &&
+    /primer|tinted moisturizer|concealer/i.test(p.name + " " + p.description)
+  )
+    return "Base";
+  if (p.category === "Haircare" && /hair serum/i.test(p.description))
+    return "Finish";
+  if (p.category === "Skincare" && /hand cream/i.test(p.description)) return;
   return (
     roles.find((r) => types[r]!.test(p.name)) ??
     roles.find((r) => types[r]!.test(p.description.split(". ")[0])) ??
@@ -228,7 +235,7 @@ export function localRoutine(
   }
   if (/\b(wellness|supplements?|vitamins?)\b/i.test(question))
     return {
-      text: "I can help you look up individual wellness products. Please ask your doctor about a supplement regimen.",
+      text: "We don’t carry supplements. Please ask your doctor about a supplement regimen.",
       choices: ["Find a product"],
     };
   const requested = roles.filter((r) => types[r]!.test(question));

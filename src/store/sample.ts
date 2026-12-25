@@ -82,8 +82,7 @@ export function sample(product: Product) {
     ? "brush"
     : boxed.test(product.name) ||
         product.shape === "jar" ||
-        product.shape === "perfume" ||
-        (product.category === "Wellness" && !/elixir/i.test(product.name))
+        product.shape === "perfume"
       ? "palm"
       : "bottle";
   if (hold === "brush") {

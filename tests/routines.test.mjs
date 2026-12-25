@@ -19,10 +19,10 @@ import {
 const start = greet("Aisha");
 const names = (reply) => reply.routine.map((s) => s.product.name);
 const products = [
-  ["Cleanse", "A gentle face wash with a rich lather."],
-  ["Mist", "A nutrient-rich face toner."],
-  ["Enrich", "A decadent night cream."],
-  ["Quench", "A lightweight daily face moisturizer."],
+  ["Cloud Wash", "A gentle face wash with a rich lather."],
+  ["Soft Mist", "A nutrient-rich face toner."],
+  ["Night Silk", "A decadent night cream."],
+  ["Daily Dew", "A lightweight daily face moisturizer."],
   ["Fresh", "A floral face toner."],
 ].map(([name, description], i) => ({
   id: String(i + 1),
@@ -37,7 +37,11 @@ const products = [
     available: j !== 2,
   })),
 }));
-const store = fromConvex({ name: "Osmosis", sections: ["Skincare"], products });
+const store = fromConvex({
+  name: "Test Shop",
+  sections: ["Skincare"],
+  products,
+});
 const question = { advisor: "Aisha", question: "Build my skincare routine" };
 const raw = {
   intent: "routine",
@@ -158,13 +162,13 @@ test("connected revisions preserve order, compatible sizes, and session context 
                 intent: "product",
                 selection: 1,
                 variant: 1,
-                text: "Try Cleanse.",
+                text: "Try Cloud Wash.",
               };
       return resolveReply(response, options, input);
     },
   };
   const first = await assist(question.question, "Aisha", start, connected);
-  assert.deepEqual(names(first), ["Cleanse", "Mist", "Enrich"]);
+  assert.deepEqual(names(first), ["Cloud Wash", "Soft Mist", "Night Silk"]);
   assert.equal(routineTotal(first.routine), 70);
   const edit = await assist(
     "I have oily skin",
@@ -178,8 +182,8 @@ test("connected revisions preserve order, compatible sizes, and session context 
   assert.equal(requests[1].routine[0].role, "Cleanse");
   assert.equal(requests[1].options[0].variants[1].selected, true);
   assert.equal(edit.routine[0].product.size, "200 mL");
-  assert.deepEqual(names(edit), ["Cleanse", "Mist", "Quench"]);
-  assert.deepEqual(edit.changes, ["I replaced Enrich with Quench."]);
+  assert.deepEqual(names(edit), ["Cloud Wash", "Soft Mist", "Daily Dew"]);
+  assert.deepEqual(edit.changes, ["I replaced Night Silk with Daily Dew."]);
   const single = await assist("Show me a cleanser", "Aisha", edit, connected);
   assert.equal(single.product.id, "1");
   assert.deepEqual(requests[2].concerns, ["oily skin"]);
@@ -190,7 +194,7 @@ test("offline revisions can swap multiple conflicts without dropping a rich lath
     ...store,
     products: [store.products[4], ...store.products],
   });
-  assert.deepEqual(names(original), ["Cleanse", "Fresh", "Enrich"]);
+  assert.deepEqual(names(original), ["Cloud Wash", "Fresh", "Night Silk"]);
   const edit = await assist(
     "My skin is oily and sensitive",
     "Aisha",
@@ -198,7 +202,7 @@ test("offline revisions can swap multiple conflicts without dropping a rich lath
     { ...store, askAdvisor: async () => null },
   );
   assert.ok(edit.fallback);
-  assert.deepEqual(names(edit), ["Cleanse", "Mist", "Quench"]);
+  assert.deepEqual(names(edit), ["Cloud Wash", "Soft Mist", "Daily Dew"]);
   assert.equal(edit.changes.length, 2);
 });
 
@@ -311,5 +315,5 @@ test("a routine search includes alternatives outside the first six results", () 
     category: "Makeup",
   }));
   const options = candidates(question, [...unrelated, ...products]);
-  assert.ok(options.some((option) => option.name === "Quench"));
+  assert.ok(options.some((option) => option.name === "Daily Dew"));
 });

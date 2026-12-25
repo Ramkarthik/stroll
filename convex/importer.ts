@@ -1,17 +1,9 @@
 import { v } from "convex/values";
 import { internalAction, internalMutation } from "./_generated/server";
 import { internal } from "./_generated/api";
-import {
-  categories,
-  checkSample,
-  domain,
-  limit,
-  productUrl,
-  selectProducts,
-  type Sample,
-} from "./osmosis";
+import { categories, checkSample, domain, inventory, name } from "./shop";
 import { imageFields } from "./schema";
-import { readProductPage } from "./lib/productPage";
+
 import type { Id } from "./_generated/dataModel";
 
 export const prepare = internalMutation({
@@ -24,9 +16,9 @@ export const prepare = internalMutation({
     const storeId =
       store?._id ??
       (await ctx.db.insert("stores", {
-        name: "Osmosis Beauty",
+        name,
         shopDomain: domain,
-        cartEndpoint: "https://osmosisbeauty.com/buy",
+        cartEndpoint: `https://${domain}/`,
         sections: [...categories],
         templateKey: "boutique-v1",
       }));
@@ -59,10 +51,10 @@ export const recordImage = internalMutation({
 });
 
 async function download(url: string) {
-  const res = await fetch(url, { redirect: "error" });
+  const res = await fetch(url);
   if (!res.ok)
     throw Error(
-      `Osmosis returned HTTP ${res.status} for ${new URL(url).pathname}`,
+      `Mock shop returned HTTP ${res.status} for ${new URL(url).pathname}`,
     );
   return res;
 }
@@ -76,38 +68,9 @@ export const sync = internalAction({
     variants: number;
     downloaded: number;
     reused: number;
-    sections: Record<string, number>;
-    unverifiedLabels: string[];
   }> => {
-    const products: Sample = [];
-    const pages = new Map<string, string>();
-    for (const category of categories) {
-      const response = await download(
-        `https://${domain}/collections/${category.toLowerCase()}/products.json?limit=${limit}`,
-      );
-      const body = await response.json();
-      const selected = selectProducts(category, body.products);
-      selected.forEach((p, i) =>
-        pages.set(p.shopifyProductId, productUrl(body.products[i].handle)),
-      );
-      products.push(...selected);
-    }
+    const products = inventory();
     checkSample(products);
-    // Finish and validate all product pages before publishing any catalog changes.
-    for (let offset = 0; offset < products.length; offset += 3) {
-      await Promise.all(
-        products.slice(offset, offset + 3).map(async (p) => {
-          const url = pages.get(p.shopifyProductId)!;
-          const response = await download(url);
-          p.info = readProductPage(
-            await response.text(),
-            p.shopifyProductId,
-            url,
-          );
-        }),
-      );
-    }
-    const sections = products.map((p) => p.info!);
     const { storeId, cached }: { storeId: Id<"stores">; cached: string[] } =
       await ctx.runMutation(internal.importer.prepare, {});
     const sources = new Map(
@@ -156,19 +119,6 @@ export const sync = internalAction({
       variants: products.flatMap((p) => p.variants).length,
       downloaded: missing.length,
       reused: sources.size - missing.length,
-      sections: {
-        details: sections.filter((s) => s.details).length,
-        benefits: sections.filter((s) => s.benefits).length,
-        faqProducts: sections.filter((s) => s.faqs.length).length,
-        questions: sections.reduce((sum, s) => sum + s.faqs.length, 0),
-        howToUse: sections.filter((s) => s.howToUse).length,
-        results: sections.filter((s) => s.results).length,
-        ingredients: sections.filter((s) => s.ingredients).length,
-        labelImages: sections.filter((s) => s.ingredientsImage).length,
-      },
-      unverifiedLabels: sections
-        .filter((s) => s.ingredientsImage && !s.ingredients)
-        .map((s) => s.sourceUrl),
     };
   },
 });

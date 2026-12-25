@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { reportCheckoutError } from "./sentry";
+
 import { Minus, Plus, ShoppingBag } from "lucide-react";
 import { reviewCart } from "./store/cart";
 import type { useCart } from "./useCart";
@@ -13,11 +13,17 @@ export function Cart({
   cart: ReturnType<typeof useCart>;
   back: () => void;
 }) {
-  const [failed, setFailed] = useState(false);
-  const { items, url } = reviewCart(store, cart.lines);
+  const [completed, setCompleted] = useState(false);
+  const { items, valid, total } = reviewCart(store, cart.lines);
   return (
     <>
-      {!items.length && <p>Your cart is empty.</p>}
+      {!items.length && (
+        <p role="status">
+          {completed
+            ? "Demo checkout complete. No order was placed."
+            : "Your cart is empty."}
+        </p>
+      )}
       {items.map(({ product, variant, line }) => {
         const name = product?.name ?? "Removed item";
         return (
@@ -55,29 +61,23 @@ export function Cart({
       {items.length > 0 && (
         <>
           <p>
-            {url
-              ? "Checkout clears your Stroll cart and opens Osmosis Beauty for review."
-              : "Remove unavailable items or reduce the number of products to continue."}
+            {valid
+              ? `Total $${total.toFixed(2)} · Demo only. No payment or order will be made.`
+              : "Remove unavailable items to continue."}
           </p>
           <button
             className="primary visit"
-            disabled={!url}
+            disabled={!valid}
             onClick={() => {
-              if (!url) return;
-              try {
-                location.assign(url);
-                cart.clear();
-              } catch (error) {
-                reportCheckoutError(error);
-                setFailed(true);
-              }
+              cart.clear();
+              setCompleted(true);
             }}
           >
-            <ShoppingBag /> Checkout
+            <ShoppingBag /> Demo checkout
           </button>
-          {failed && (
-            <p role="alert">Checkout couldn’t open. Please try again.</p>
-          )}
+          <a href={store.cartEndpoint} target="_blank" rel="noreferrer">
+            Visit {store.name}
+          </a>
         </>
       )}
       <button className="surface visit" onClick={back}>

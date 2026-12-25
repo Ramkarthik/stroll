@@ -46,13 +46,13 @@ function tag(p: Product, price = false) {
       c.textAlign = "center";
       c.fillStyle = "#3c201c";
       if (price) {
-        c.font = "bold 26px sans-serif";
+        c.font = "bold 33px sans-serif";
         c.fillText(p.name, 192, 44, 360);
-        c.font = "33px Georgia";
+        c.font = "36px Georgia";
         c.fillText("$" + p.price, 192, 92);
       } else {
         c.font = "62px Georgia";
-        c.fillText(p.variants ? "OSMOSIS" : "LUMIÈRE", 192, 102, 353);
+        c.fillText(p.variants ? "LITTLE INTERLUDE" : "LUMIÈRE", 192, 102, 353);
         c.font = "30px Georgia";
         c.fillText(p.name, 192, 188, 352);
         c.font = "21px sans-serif";
@@ -243,53 +243,27 @@ function bay(
       0.035,
     );
   }
-  for (let row = 0; row < 4; row++) {
-    const y = 0.79 + row * 0.52;
-    const span = shelfWidth - (row === 3 && arch ? 0.13 : 0);
-    lightbox(
-      m,
-      x,
-      y + (row === 3 ? 0.187 : 0.255),
-      0.36,
-      span - 0.025,
-      row === 3 ? 0.359 : 0.486,
-    );
+  // Three portrait photos per rail, with the full frame and label selectable.
+  for (let row = 0; row < 3; row++) {
+    const y = 0.79 + row * 0.68;
+    const span = shelfWidth - (row === 2 && arch ? 0.24 : 0);
+    lightbox(m, x, y + 0.32, 0.36, span - 0.025, 0.61);
     m.box(ivory, x, y, 0.48, span, 0.067, 0.52);
     m.box(brass, x, y - 0.009, 0.75, span, 0.028, 0.014);
-    m.box(glow, x, y + 0.055, 0.345, span - 0.035, 0.048, 0.09);
-    if (row < 3) m.box(glow, x, y + 0.454, 0.34, span - 0.03, 0.059, 0.083);
-    const spacing = span / 4;
-    for (let i = 0; i < 4; i++) {
-      if (!products.length) break;
-      const p = products[(i + row * 4) % products.length];
-      const center = x + (i - 1.5) * spacing;
-      const boxed = (row + i) % 2 === 0;
-      const offset = spacing * 0.35;
-      for (const side of [-1, 1]) {
-        packageModel(
-          m,
-          p,
-          center + side * offset,
-          y + 0.034,
-          0.567,
-          0.98,
-          boxed,
-        );
-      }
-      if (p.image) {
-        const card = Math.min(0.26, spacing * 0.42);
-        m.box(brass, center, y + 0.17, 0.57, card + 0.012, 0.272, 0.024);
-        m.decal(photoCard(p), center, y + 0.17, 0.584, card, card);
-      } else {
-        packageModel(m, p, center, y + 0.034, 0.567, 0.98, boxed);
-      }
-      m.decal(tag(p, true), center, y - 0.012, 0.76, 0.31, 0.095);
+    const columns = Math.min(3, products.length);
+    const spacing = span / columns;
+    for (let i = 0; i < columns; i++) {
+      const p = products[(row * columns + i) % products.length];
+      const center = x + (i - (columns - 1) / 2) * spacing;
+      m.box(brass, center, y + 0.327, 0.54, 0.48, 0.59, 0.046);
+      m.decal(photoCard(p), center, y + 0.327, 0.565, 0.46, 0.57);
+      m.decal(tag(p, true), center, y, 0.765, 0.47, 0.124);
       testers.push({
         section: p.category as Section,
         product: p,
         box: new T.Box3().setFromCenterAndSize(
-          new T.Vector3(center, y + 0.155, 0.622),
-          new T.Vector3(spacing - 0.01, 0.434, 0.29),
+          new T.Vector3(center, y + 0.28, 0.64),
+          new T.Vector3(spacing - 0.015, 0.68, 0.27),
         ),
       });
     }
@@ -453,6 +427,7 @@ export function productPhoto(url: string) {
   if (!pending) {
     pending = new T.TextureLoader().loadAsync(url).then((map) => {
       map.colorSpace = T.SRGBColorSpace;
+      map.anisotropy = 4;
       return map;
     });
     photos.set(url, pending);
@@ -465,7 +440,7 @@ function photoCard(product: Product) {
   const saved = cards.get(product.image);
   if (saved) return saved;
   const material = new T.MeshBasicMaterial({
-    color: 0xfffaf4,
+    color: 0xffffff,
     map: (tag(product) as T.MeshStandardMaterial).map,
   });
   productPhoto(product.image)
@@ -491,10 +466,12 @@ function island(
     y: number,
     z: number,
     h: number,
+    w = 0.59,
+    depth = 0.28,
   ) {
     const box = new T.Box3().setFromCenterAndSize(
       new T.Vector3(x, y + h / 2, z),
-      new T.Vector3(products.length === 10 ? 0.54 : 0.59, h, 0.28),
+      new T.Vector3(w, h, depth),
     );
     testers.push({
       box,
@@ -544,40 +521,62 @@ function island(
   m.slab(ivory, x, 0.986, z, 3.28, 0.12, 1.27, 0.24);
   m.slab(ivory, x, 1.125, z, 2.85, 0.157, 0.53, 0.12);
   if (!products.length) return;
-  if (campaign || products.length === 10) {
-    const card = special && products.length <= 6 ? 0.62 : 0.41;
+  if (products[0].column !== undefined) {
+    const featured = name === "Featured";
+    const perSide = Math.ceil(products.length / 2);
     for (const p of products) {
       const side = p.side === "front" ? 1 : -1;
       const px = x + columnOffset(p.column);
-      const pz = z + side * 0.41;
-      tester(p, px, 1.05, pz, 0.33);
-      const count = p.facings ?? 3;
-      for (let i = 0; i < count; i++)
-        packageModel(
-          m,
-          p,
-          px + (i - (count - 1) / 2) * 0.17,
-          1.051,
-          pz,
-          0.92,
-          /brush|kit/i.test(p.name),
-        );
       const face = side === 1 ? 0 : Math.PI;
-      m.box(brass, px, 1.104, z + side * 0.556, 0.334, 0.107, 0.02);
-      m.decal(tag(p, true), px, 1.104, z + side * 0.568, 0.32, 0.099, face);
-      const center = 1.21 + card / 2;
+      const w = featured
+        ? Math.min(0.72, 2.56 / perSide)
+        : p.facings === 2
+          ? 0.31
+          : 0.47;
+      const h = w * 1.24;
+      const bottom = 1.21;
+      const trim = special?.trim ?? brass;
       m.box(
-        special?.trim ?? brass,
+        trim,
         px,
-        center,
-        z + side * 0.012,
-        card + 0.024,
-        card + 0.024,
-        0.022,
+        bottom + h / 2,
+        z + side * 0.024,
+        w + 0.022,
+        h + 0.022,
+        0.046,
       );
-      const image = photoCard(p);
-      m.decal(image, px, center, z + side * 0.025, card, card, face);
-      tester(p, px, 1.21, z + side * 0.141, card + 0.02);
+      m.decal(photoCard(p), px, bottom + h / 2, z + side * 0.049, w, h, face);
+      const labelWidth = featured ? Math.min(0.98, 2.65 / perSide) : w;
+      const labelHeight = featured ? 0.208 : 0.126;
+      const labelY = 1.055 + labelHeight / 2;
+      m.box(
+        trim,
+        px,
+        labelY,
+        z + side * 0.48,
+        labelWidth + 0.014,
+        labelHeight + 0.014,
+        0.042,
+      );
+      m.decal(
+        tag(p, true),
+        px,
+        labelY,
+        z + side * 0.503,
+        labelWidth,
+        labelHeight,
+        face,
+      );
+      tester(
+        p,
+        px,
+        1.05,
+        z + side * 0.39,
+        labelHeight + 0.014,
+        labelWidth + 0.014,
+        0.26,
+      );
+      tester(p, px, bottom, z + side * 0.08, h + 0.022, w + 0.022, 0.16);
     }
     return;
   }

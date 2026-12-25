@@ -66,7 +66,7 @@ function slidingDoor(sign: number, brand: string) {
     c.font = "34px Georgia";
     c.letterSpacing = "9px";
     c.fillStyle = "#ffffffce";
-    c.fillText(brand, 256, 52);
+    c.fillText(brand, 256, 52, 480);
     c.fillRect(0, 4, 512, 2);
     c.fillRect(0, 74, 512, 2);
   });

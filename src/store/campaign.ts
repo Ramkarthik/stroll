@@ -1,47 +1,71 @@
-import sample from "./osmosis-sample.json" with { type: "json" };
-import kits from "./holiday.json" with { type: "json" };
-import { fromConvex, variantDetails, type Storefront } from "./catalog.ts";
-import type { Feed, Product } from "./layout.ts";
+import {
+  categories,
+  domain,
+  inventory,
+  name,
+  originals,
+  placement,
+} from "../../convex/shop.ts";
+import { fromConvex, type Storefront } from "./catalog.ts";
+import type { Product } from "./layout.ts";
 
-export const holiday = {
-  slug: "holistic-holiday-collection",
-  title: "Holistic Holiday Collection",
-  banner: "/holiday/banner.jpg",
-  accent: "#004637",
-  trim: "#bd7953",
-  ids: kits.map((p) => p.id),
+export type Campaign = {
+  slug: string;
+  title: string;
+  banner?: string;
+  accent: string;
+  trim: string;
+  ids: string[];
 };
-export type Campaign = Omit<typeof holiday, "banner"> & { banner?: string };
-export const osmosis = fromConvex({
-  name: "Osmosis Beauty",
-  cartEndpoint: "https://osmosisbeauty.com/buy",
-  sections: ["Skincare", "Wellness", "Makeup"],
-  products: sample as Feed["products"],
+export const radiance: Campaign = {
+  slug: "sheer-radiance-originals",
+  title: "Sheer Radiance Originals",
+  accent: "#854056",
+  trim: "#bd7953",
+  ids: originals,
+};
+const products = inventory();
+export const interlude = fromConvex({
+  name,
+  sharedVisits: false,
+  cartEndpoint: `https://${domain}/`,
+  sections: [...categories],
+  products: categories.flatMap((category) =>
+    products
+      .filter((p) => p.category === category)
+      .map((p, i) => {
+        const image = `/interlude/${p.shopifyProductId}.jpg`;
+        return {
+          id: p.shopifyProductId,
+          name: p.title,
+          description: p.description,
+          category,
+          info: undefined,
+          image,
+          ...placement(category, i),
+          variants: p.variants.map((v) => ({
+            id: v.shopifyVariantId,
+            title: v.title,
+            price: v.amount,
+            available: v.availableForSale,
+            image,
+          })),
+        };
+      }),
+  ),
 });
-export function inventory(base: Storefront): Product[] {
-  const gifts = kits.map((item) => ({
-    ...item,
-    shape: "bottle",
-    color: holiday.accent,
-    ...variantDetails(item, item.variants[0]),
-  }));
-  // Prefer synced prices and availability when a kit is also in the regular store.
-  return [
-    ...new Map([...gifts, ...base.products].map((p) => [p.id, p])).values(),
-  ];
-}
 export const bannerPattern =
-  /^(?:https:\/\/(?:osmosisbeauty\.com\/cdn|cdn\.shopify\.com))?\/(?!\/)(?:[\w.?&=%]|\/|-)+$/;
+  /^(?:https:\/\/cdn\.shopify\.com)?\/(?!\/)(?:[\w.?&=%]|\/|-)+$/;
 export function readCampaign(params: URLSearchParams): Campaign | undefined {
   const slug = params.get("campaign");
-  if (slug === holiday.slug) return holiday;
+  if (slug === radiance.slug) return radiance;
   if (slug !== "custom") return;
   const title = params.get("title")?.trim().slice(0, 60);
   const ids = [...new Set(params.getAll("item"))];
   if (!title || !ids.length) return;
   const color = (key: "accent" | "trim") => {
     const value = params.get(key);
-    return value && /^#[a-f\d]{6}$/i.test(value) ? value : holiday[key];
+    return value && /^#[a-f\d]{6}$/i.test(value) ? value : radiance[key];
   };
   const banner = params.get("banner")?.trim();
   return {
@@ -57,7 +81,7 @@ export function campaignStore(
   base: Storefront,
   campaign: Campaign,
 ): Storefront {
-  const catalog = new Map(inventory(base).map((p) => [p.id, p]));
+  const catalog = new Map(base.products.map((p) => [p.id, p]));
   const selected = campaign.ids.flatMap((id) => catalog.get(id) ?? []);
   const regular = base.products.filter((p) => !campaign.ids.includes(p.id));
   // Split the collection evenly between aisles, centering each row.
@@ -78,7 +102,5 @@ export function campaignStore(
     ...base,
     campaign,
     products: [...featured, ...regular],
-    // The full-catalog advisor has no knowledge of campaign placements.
-    askAdvisor: undefined,
   };
 }

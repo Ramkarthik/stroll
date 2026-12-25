@@ -34,9 +34,9 @@ Added two animated advisors. Shoppers can ask about a product, compare prices an
 The replies use a local script. Added tests for product directions, budgets and unavailable items (`src/store/advisor.ts`, `tests/advisor.test.mjs`).
 
 ### 2026-12-25 - 2a3dad9
-Imported 10 products each from Skincare, Wellness and Makeup. A Convex action caches product and variant photos, and a mutation publishes the catalog and shelf positions together (`convex/osmosis.ts`, `convex/importer.ts`, `convex/catalog.ts`).
+Imported Little Interlude’s mock catalog. A Convex action caches product and variant photos, and a mutation publishes the catalog and shelf positions together (`convex/shop.ts`, `convex/importer.ts`, `convex/catalog.ts`).
 The camera moves closer when shoppers face a nearby shelf or table and pulls back as they leave. They can select a product photo to see details (`src/store/displayView.ts`, `src/store/World.tsx`, `src/store/interior.ts`).
-Shoppers can save sizes and shades in a local cart. Checkout builds a Shopify cart link with the selected variants and quantities (`src/useCart.ts`, `src/store/cart.ts`, `src/Cart.tsx`).
+Shoppers can save sizes and shades in a local cart. Demo checkout clears the cart without placing an order (`src/useCart.ts`, `src/store/cart.ts`, `src/Cart.tsx`).
 
 ### 2026-12-25 - working tree
 Shoppers can build and revise routines with an advisor. When configured, Convex actions use vector search to find products and generate replies from catalog details (`convex/advisor.ts`, `convex/models.ts`, `src/store/routines.ts`).

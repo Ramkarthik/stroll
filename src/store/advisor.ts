@@ -135,6 +135,11 @@ export async function assist(
         advisor,
         question,
         ...(voice && { voice }),
+        ...(store.campaign && {
+          featuredIds: store.products
+            .filter((p) => p.featured)
+            .map((p) => p.id),
+        }),
         productId: previous.product?.id,
         variantId: previous.product?.variantId,
         previousQuestion:
@@ -252,7 +257,6 @@ function matchProduct(query: string, catalog: Product[]) {
 }
 
 function matchCategory(query: string): Section | undefined {
-  if (/\b(wellness|supplements?|elixirs?)\b/.test(query)) return "Wellness";
   if (/\b(fragrances?|perfumes?|scent|cologne)\b/.test(query))
     return "Fragrance";
   if (/\b(skin ?care|skin)\b/.test(query)) return "Skincare";

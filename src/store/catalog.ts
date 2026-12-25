@@ -1,3 +1,5 @@
+import type { Viewing } from "../../convex/schema";
+import { originals } from "../../convex/shop.ts";
 import { sections, type Product, type Section, type Feed } from "./layout.ts";
 import sample from "../catalog.json" with { type: "json" };
 import type { Guidance, Question } from "../../convex/lib/shopping.ts";
@@ -6,6 +8,7 @@ import type { Campaign } from "./campaign.ts";
 
 export type Storefront = {
   campaign?: Campaign;
+  sharedVisits?: boolean;
   name: string;
   brand: string;
   cartEndpoint?: string;
@@ -33,19 +36,21 @@ export const demo: Storefront = {
 };
 
 export function fromConvex(feed: Feed): Storefront {
-  const names: Section[] = ["Skincare", "Wellness", "Makeup", "Featured"];
+  const names: Section[] = ["Skincare", "Haircare", "Makeup", "Featured"];
   return {
     name: feed.name,
-    brand: "OSMOSIS",
+    brand: feed.name.toUpperCase(),
     cartEndpoint: feed.cartEndpoint,
     fixtures: sections.map((s, i) => ({ ...s, name: names[i] })),
     categories: feed.sections,
     products: feed.products.map((item) => {
       const variant =
         item.variants.find((v) => v.available) ?? item.variants[0];
-      const shape = /lip/i.test(item.name)
+      const shape = /lip/i.test(
+        item.name + " " + item.description.split(".")[0],
+      )
         ? "lip"
-        : /quad|quench|enrich|hydrate/i.test(item.name)
+        : /balm|powder|cream/i.test(item.description.split(".")[0])
           ? "jar"
           : item.category === "Skincare"
             ? "pump"
@@ -85,18 +90,30 @@ export function collection(store: Storefront, section?: Section) {
   if (section === "Featured" && store.campaign)
     return store.products.filter((p) => p.featured);
   if (section === "Featured")
-    return store.products
-      .filter(
-        (p) =>
-          p.side === "front" &&
-          (p.column === 1 || (p.category === "Skincare" && p.column === 2)),
-      )
-      .slice(0, 4);
+    return originals.flatMap(
+      (id) => store.products.find((p) => p.id === id) ?? [],
+    );
   return store.products.filter((p) => p.category === section);
 }
 
 // Keep category search inclusive while placing campaign items only on the special table.
 export function displayStock(store: Storefront, section: Section) {
   const items = collection(store, section);
-  return section === "Featured" ? items : items.filter((p) => !p.featured);
+  if (section !== "Featured") return items.filter((p) => !p.featured);
+  if (store.campaign) return items;
+  return items.map((p, i) => ({
+    ...p,
+    side: i < 2 ? ("front" as const) : ("back" as const),
+    column: i % 2 === 0 ? 2 : 4,
+    facings: 3,
+  }));
+}
+
+// Resolve shared IDs against this store so a stale option never opens a different one.
+export function viewedProduct(store: Storefront, viewing: Viewing) {
+  if (!viewing) return;
+  const item = store.products.find((p) => p.id === viewing.productId);
+  if (!item || viewing.variantId === undefined) return item;
+  const variant = item.variants?.find((v) => v.id === viewing.variantId);
+  if (variant) return { ...item, ...variantDetails(item, variant) };
 }

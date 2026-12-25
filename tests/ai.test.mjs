@@ -13,7 +13,7 @@ import { fromConvex } from "../src/store/catalog.ts";
 
 const cleanser = {
   id: "1",
-  name: "Purify",
+  name: "Blue Foam",
   category: "Skincare",
   description: "A gentle cleanser.",
   variants: [
@@ -25,7 +25,7 @@ const cleanser = {
 const other = {
   ...cleanser,
   id: "2",
-  name: "Cleanse",
+  name: "Cloud Wash",
   variants: [{ id: "21", title: "50 mL", amount: "30.00", available: true }],
 };
 const input = {
@@ -33,7 +33,7 @@ const input = {
   question: "I need a gentle cleanser under $35.",
 };
 const store = fromConvex({
-  name: "Osmosis Beauty",
+  name: "Test Shop",
   sections: ["Skincare"],
   products: [
     {
@@ -49,7 +49,7 @@ const recommendation = {
   intent: "product",
   selection: 1,
   variant: 2,
-  text: "Purify is $44.",
+  text: "Blue Foam is $44.",
 };
 
 test("only available variants meeting the budget reach generation", () => {
@@ -59,6 +59,12 @@ test("only available variants meeting the budget reach generation", () => {
     ["11"],
   );
   assert.doesNotMatch(prompt(input, options).question, /35/);
+  assert.equal(prompt(input, options).totalLimit, undefined);
+  assert.equal(
+    prompt({ ...input, question: "Suggest a routine under $35" }, options)
+      .totalLimit,
+    "under $35",
+  );
   assert.equal(
     candidates({ ...input, question: "under $28" }, [cleanser]).length,
     0,
@@ -77,7 +83,7 @@ test("only available variants meeting the budget reach generation", () => {
 test("exact names, selected sizes and cheaper follow-ups survive ranking", () => {
   const selected = {
     ...input,
-    question: "Where is Purify?",
+    question: "Where is Blue Foam?",
     productId: "1",
     variantId: "12",
   };
@@ -105,7 +111,7 @@ test("exact names, selected sizes and cheaper follow-ups survive ranking", () =>
 });
 
 test("model output can only point to a real option and quote its price", () => {
-  const options = candidates({ question: "Purify" }, [cleanser]);
+  const options = candidates({ question: "Blue Foam" }, [cleanser]);
   const reply = resolveReply(recommendation, options);
   assert.equal(reply.text, recommendation.text);
   assert.equal(reply.variantId, "12");
@@ -123,7 +129,7 @@ test("model output can only point to a real option and quote its price", () => {
   for (const intent of ["medical", "missing", "off_topic"]) {
     const safe = resolveReply({ ...recommendation, intent }, options);
     assert.equal(safe.productId, undefined);
-    assert.doesNotMatch(safe.text, /Purify/);
+    assert.doesNotMatch(safe.text, /Blue Foam/);
   }
 });
 
@@ -147,7 +153,7 @@ test("generated choices map to the selected live variant and its actual shelf", 
     ...store,
     askAdvisor: async (args) => {
       requests.push(args);
-      return { productId: "1", variantId: "12", text: "Here's Purify." };
+      return { productId: "1", variantId: "12", text: "Here's Blue Foam." };
     },
   };
   const reply = await assist(
@@ -186,7 +192,7 @@ test("failed requests have a labeled fallback and stale responses cannot route",
       throw Error("offline");
     },
   ]) {
-    const reply = await assist("Where is Purify?", "Aisha", start, {
+    const reply = await assist("Where is Blue Foam?", "Aisha", start, {
       ...store,
       askAdvisor,
     });
@@ -204,5 +210,40 @@ test("failed requests have a labeled fallback and stale responses cannot route",
     });
     assert.equal(reply.product, undefined);
     assert.match(reply.text, /unavailable/);
+  }
+});
+
+test("invalid model answers get one bounded retry with the same checks", async () => {
+  const { validatedReply } = await import("../convex/lib/shopping.ts");
+  const options = candidates(input, [cleanser]);
+  const invalid = { ...recommendation, variant: 9 };
+  const valid = { ...recommendation, variant: 1, text: "Try Blue Foam." };
+  const calls = [];
+  const result = await validatedReply(
+    options,
+    input,
+    async (reason) => {
+      calls.push(reason);
+      return reason ? valid : invalid;
+    },
+    () => true,
+  );
+  assert.deepEqual(calls, [undefined, "Unknown selection"]);
+  assert.equal(result.variantId, "11");
+  for (const retry of [true, false]) {
+    let count = 0;
+    await assert.rejects(
+      validatedReply(
+        options,
+        input,
+        async () => {
+          count++;
+          return invalid;
+        },
+        () => retry,
+      ),
+      /Unknown selection/,
+    );
+    assert.equal(count, retry ? 2 : 1);
   }
 });

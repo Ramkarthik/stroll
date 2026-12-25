@@ -3,7 +3,7 @@ import { v, type Infer } from "convex/values";
 
 export const category = v.union(
   v.literal("Skincare"),
-  v.literal("Wellness"),
+  v.literal("Haircare"),
   v.literal("Makeup"),
 );
 const storeId = v.id("stores");
@@ -52,7 +52,35 @@ export const sampleProduct = v.object({
   variants: v.array(v.object({ ...variantFields, sourceUrl: v.string() })),
 });
 
+export const viewing = v.union(
+  v.null(),
+  v.object({
+    productId: v.string(),
+    variantId: v.optional(v.string()),
+  }),
+);
+export type Viewing = Infer<typeof viewing>;
+
+export const pose = {
+  x: v.number(),
+  z: v.number(),
+  facing: v.number(),
+  avatar: v.union(
+    v.literal("Male"),
+    v.literal("Female"),
+    v.literal("Prefer not to say"),
+  ),
+};
 export default defineSchema({
+  visitors: defineTable({
+    room: v.string(),
+    secret: v.string(),
+    updated: v.number(),
+    name: v.optional(v.string()),
+    viewing: v.optional(viewing),
+    slot: v.optional(v.number()),
+    ...pose,
+  }).index("by_room", ["room", "secret"]),
   stores: defineTable({
     shopDomain: v.string(),
     name: v.string(),

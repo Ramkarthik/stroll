@@ -12,10 +12,10 @@ import type * as advisor from "../advisor.js";
 import type * as ai from "../ai.js";
 import type * as catalog from "../catalog.js";
 import type * as importer from "../importer.js";
-import type * as lib_productPage from "../lib/productPage.js";
 import type * as lib_shopping from "../lib/shopping.js";
 import type * as models from "../models.js";
-import type * as osmosis from "../osmosis.js";
+import type * as shop from "../shop.js";
+import type * as visits from "../visits.js";
 import type * as voice from "../voice.js";
 
 import type {
@@ -29,10 +29,10 @@ declare const fullApi: ApiFromModules<{
   ai: typeof ai;
   catalog: typeof catalog;
   importer: typeof importer;
-  "lib/productPage": typeof lib_productPage;
   "lib/shopping": typeof lib_shopping;
   models: typeof models;
-  osmosis: typeof osmosis;
+  shop: typeof shop;
+  visits: typeof visits;
   voice: typeof voice;
 }>;
 

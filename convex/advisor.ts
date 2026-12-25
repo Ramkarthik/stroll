@@ -7,7 +7,7 @@ import {
 } from "./_generated/server";
 import { internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
-import { domain, pageFacts } from "./osmosis";
+import { domain, pageFacts } from "./shop";
 import { embed, generate } from "./models";
 import { audioService } from "./schema";
 import {
@@ -15,7 +15,8 @@ import {
   guard,
   instructions,
   prompt,
-  resolveReply,
+  validatedReply,
+  ReplyError,
   roles,
   searchText,
   validateQuestion,
@@ -92,6 +93,7 @@ export const ask = action({
   args: {
     question: v.string(),
     voice: v.optional(v.boolean()),
+    featuredIds: v.optional(v.array(v.string())),
     advisor: v.union(v.literal("Aisha"), v.literal("Kenji")),
     productId: v.optional(v.string()),
     variantId: v.optional(v.string()),
@@ -119,11 +121,12 @@ export const ask = action({
       {},
     );
     if (!storeId) return null;
+    const started = Date.now();
     let stage = "embedding";
     try {
       const [vector] = await embed([searchText(input)]);
       stage = "search";
-      // Rank all 30 so an exact name, budget, or selected product survives filtering.
+      // Rank the full catalog so an exact name, budget, or selected product survives filtering.
       const hits = await ctx.vectorSearch("productEmbeddings", "by_vector", {
         vector,
         limit: 30,
@@ -139,17 +142,33 @@ export const ask = action({
         return {
           text: "I can’t find an available match. Would you like to try a different budget or collection?",
         };
-      stage = "generation";
-      const raw = await generate(
-        instructions,
-        prompt(input, options),
-        input.voice,
+      const context = prompt(input, options);
+      return await validatedReply(
+        options,
+        input,
+        async (reason) => {
+          stage = "generation";
+          const raw = await generate(
+            reason
+              ? instructions +
+                  "\nThe last answer failed validation (" +
+                  reason +
+                  "). Use only numbered options and variants. Omit prices."
+              : instructions,
+            context,
+            input.voice,
+          );
+          stage = "validation";
+          return raw;
+        },
+        () => Date.now() - started < 12000,
       );
-      stage = "validation";
-      return resolveReply(raw, options, input);
-    } catch {
+    } catch (error) {
       // Never log a shopper's question or provider payload.
-      console.warn("Advisor unavailable during " + stage);
+      console.warn(
+        "Advisor unavailable during " + stage,
+        error instanceof ReplyError ? error.message : "",
+      );
       return null;
     }
   },

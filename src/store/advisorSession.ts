@@ -152,7 +152,7 @@ export function resolveSteps(
     )
       return;
     const product = availableProduct(store, ref.productId, ref.variantId);
-    if (!product || product.category === "Wellness") return;
+    if (!product) return;
     steps.push({ role: ref.role, product });
   }
   return steps;

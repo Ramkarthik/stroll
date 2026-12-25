@@ -1,16 +1,11 @@
 import { useState } from "react";
-import {
-  bannerPattern,
-  holiday,
-  inventory,
-  readCampaign,
-} from "./store/campaign";
+import { bannerPattern, radiance, readCampaign } from "./store/campaign";
 import type { Storefront } from "./store/catalog";
 
 export default function CampaignStudio({ store }: { store: Storefront }) {
-  const preset = readCampaign(new URLSearchParams(location.search)) ?? holiday;
+  const preset = readCampaign(new URLSearchParams(location.search)) ?? radiance;
   const [selection, setSelection] = useState(preset.ids);
-  const products = inventory(store);
+  const products = store.products;
   const chosen = products.filter((p) => selection.includes(p.id));
   const overflow = chosen.length > 10;
   return (
@@ -38,15 +33,15 @@ export default function CampaignStudio({ store }: { store: Storefront }) {
           Banner image (optional)
           <input
             name="banner"
-            placeholder="/holiday/banner.jpg"
+            placeholder="/banner.jpg"
             defaultValue={preset.banner}
             pattern={bannerPattern.source}
-            title="Use a local asset path or an Osmosis or Shopify CDN image"
+            title="Use a local asset path or Shopify CDN image"
           />
         </label>
         <small>
-          Use a wide image (19 × 6) from this site or the Osmosis or Shopify
-          CDN. Leave blank to skip the banner.
+          Use a wide image (19 × 6) from this site or the Shopify CDN. Leave
+          blank to skip the banner.
         </small>
         <div className="swatches">
           <label>

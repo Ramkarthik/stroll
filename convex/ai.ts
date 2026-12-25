@@ -7,7 +7,7 @@ import {
   type MutationCtx,
 } from "./_generated/server";
 import type { Id } from "./_generated/dataModel";
-import { domain, searchable } from "./osmosis";
+import { domain, searchable } from "./shop";
 import { dimensions, embed, embeddingModel } from "./models";
 
 export async function invalidate(ctx: MutationCtx, productId: Id<"products">) {

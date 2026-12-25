@@ -1,9 +1,9 @@
+import { domain } from "../convex/shop";
 import { useState } from "react";
 import { changeQuantity, readCart, type CartLine } from "./store/cart";
 export function useCart(ids?: string[]) {
   const key =
-    "stroll:cart:osmosisbeauty.com" +
-    (ids ? ":" + [...ids].sort().join(",") : "");
+    "stroll:cart:" + domain + (ids ? ":" + [...ids].sort().join(",") : "");
   const [lines, setLines] = useState<CartLine[]>(() => {
     try {
       return readCart(localStorage.getItem(key));

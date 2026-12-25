@@ -1,6 +1,8 @@
+import type { Viewing } from "../../convex/schema";
 import { Canvas, useFrame, useLoader, useThree } from "@react-three/fiber";
 import {
   useEffect,
+  useRef,
   useImperativeHandle,
   useMemo,
   type Ref,
@@ -14,12 +16,14 @@ import {
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { advisors, type Advisor, type Chat } from "./advisor";
 import { ConversationView, nearest, positionSigns } from "./conversationView";
+import { start as spawn } from "./arrival";
 import { DisplayView, walkingPitch } from "./displayView";
+import { peopleFiles } from "./looks";
 import { Steering } from "./steering";
 import { architecture } from "./architecture";
 import type { Storefront } from "./catalog";
 import { interior } from "./interior";
-import { animate, crowd, follow, player, wander, peopleFiles } from "./people";
+import { animate, crowd, follow, player, wander } from "./people";
 import {
   depth,
   distance,
@@ -34,7 +38,18 @@ import {
   type Section,
 } from "./layout";
 
+export type Pose = Point & { avatar: Avatar; facing: number };
+export type Friend = Pose & {
+  id: string;
+  name: string;
+  viewing: Viewing;
+  slot: number;
+  selfSlot: number;
+};
 export interface Controls {
+  arrive: (spot: Point) => void;
+  pose: () => Point & { facing: number };
+
   zoom: (step: number) => void;
   reset: () => void;
   visit: (section: Section, product?: Product) => void;
@@ -42,6 +57,8 @@ export interface Controls {
 }
 export type View = "third" | "first" | "map";
 interface Props {
+  friends: Friend[];
+  onNearby: (section?: Section) => void;
   store: Storefront;
   view: View;
   avatar: Avatar;
@@ -53,7 +70,7 @@ interface Props {
   talk: (name: Advisor) => void;
   signs: RefObject<HTMLDivElement | null>;
 }
-const startAngle = 0.375;
+const startAngle = 0.82;
 const mapAngle = 0.54;
 const files = [
   ...peopleFiles.map((name) => "/people/" + name + ".glb"),
@@ -145,7 +162,7 @@ function createWorld(assets: GLTF[], store: Storefront) {
     steering: new Steering(startAngle),
     zoom: 1,
     scale: 1,
-    position: new T.Vector3(entrance.x, 0, entrance.z),
+    position: new T.Vector3(spawn.x, 0, spawn.z),
     facing: Math.PI + startAngle,
   };
 }
@@ -164,6 +181,7 @@ function attachShopper(world: Simulation, hero: Shopper) {
     world.position.copy(pos);
     world.facing = hero.facing;
     world.group.remove(hero.group);
+    hero.outfit?.dispose();
     hero.group.traverse((mesh) => {
       if (mesh instanceof T.InstancedMesh) mesh.dispose();
     });
@@ -172,6 +190,16 @@ function attachShopper(world: Simulation, hero: Shopper) {
 
 function storeControls(world: Simulation, hero: Shopper, view: View): Controls {
   return {
+    arrive(spot) {
+      const pos = hero.group.position;
+      if (!hero.path.length && distance(pos, spawn) === 0)
+        pos.set(spot.x, 0, spot.z);
+    },
+    pose: () => ({
+      x: hero.group.position.x,
+      z: hero.group.position.z,
+      facing: world.steering.heading + Math.PI,
+    }),
     nearest: () => nearest(world.staff, hero.group.position),
     zoom(step) {
       zoom(world, view, 1.24 ** step);
@@ -187,6 +215,8 @@ function storeControls(world: Simulation, hero: Shopper, view: View): Controls {
       world.steering.face(hero.facing);
     },
     visit(section, product) {
+      world.tilt = walkingPitch;
+      world.zoom = 1;
       const s = world.sections.find((s) => s.name === section)!;
       const pos = hero.group.position;
       const sides = product?.side
@@ -406,6 +436,7 @@ function update(
   world: Simulation,
   hero: Shopper,
   labels: HTMLDivElement | null,
+  friendPositions: Point[],
   paused: boolean,
   view: View,
   size: { width: number; height: number },
@@ -494,24 +525,15 @@ function update(
   const mobile = size.width < 700;
 
   if (!map) {
-    if (labels) labels.style.display = "none";
     const eye = world.eye;
     const first = view === "first";
     eye.aspect = size.width / size.height;
-    const display = world.display;
-    display.advance(pos, angle, dt);
-    const close = display.amount;
-    // Keep the user's tilt and zoom separate from the automatic framing.
-    const walkFov = (mobile ? 68 : 57) / (first ? world.scale : 1);
-    eye.fov = T.MathUtils.lerp(
-      walkFov,
-      (portrait ? 59 : 47) / world.scale,
-      close,
-    );
+    eye.fov = (portrait ? 82 : mobile ? 70 : 62) / (first ? world.scale : 1);
     // Camera boom retracts at walls. Transition into the shopper's eye
     // position when there isn't enough space behind the shoulders.
-    const shoulder = mobile ? 0.24 : 0.54;
-    const radius = 2.12 / world.scale;
+    const shared = friendPositions.length > 0 && !first;
+    const shoulder = shared ? 0 : mobile ? 0.24 : 0.54;
+    const radius = (shared ? 3.45 : 2.12) / world.scale;
     const bx = radius * sin + shoulder * cos,
       bz = radius * cos - shoulder * sin;
     const limit = (p: number, v: number, min: number, max: number) =>
@@ -537,20 +559,30 @@ function update(
           1,
         );
     const visible = radius * ratio > 0.68;
-    const pull = visible ? ratio * (1 - close) : 0;
-    hero.group.visible = visible && close < 0.52;
+    const pull = visible ? ratio : 0;
+    hero.group.visible = visible;
     eye.position.set(
-      pos.x + pull * bx + display.setback * sin,
+      pos.x + pull * bx,
       1.605 + pull * (0.29 + radius * Math.sin(world.pitch) * 0.66),
-      pos.z + pull * bz + display.setback * cos,
+      pos.z + pull * bz,
     );
-    eye.rotation.set(-world.pitch - display.pitchOffset, angle, 0, "YXZ");
+    eye.rotation.set(
+      -world.pitch - (shared && !portrait ? 0.1 * pull : 0),
+      angle,
+      0,
+      "YXZ",
+    );
     eye.updateProjectionMatrix();
     eye.updateMatrixWorld();
     world.room.update(pos, eye, false, dt);
     for (const visitor of world.people) {
       visitor.group.visible =
-        distance(visitor.group.position, eye.position) > 0.49 + close * 0.86;
+        distance(visitor.group.position, eye.position) > 0.49;
+    }
+    if (labels) {
+      labels.style.display = shared ? "block" : "none";
+      if (shared)
+        positionLabels(labels, eye, world, pos, friendPositions, size);
     }
     return eye;
   }
@@ -586,32 +618,69 @@ function update(
   camera.zoom = fit * world.mapScale;
   camera.updateProjectionMatrix();
   camera.updateMatrixWorld();
-  if (labels) {
-    labels.classList.toggle("zoomed", world.mapScale > 1.08);
-    const nodes = labels.children;
-    const playerScreen = target.set(pos.x, 1.94, pos.z).project(camera).clone();
-    for (let i = 0; i < nodes.length; i++) {
-      const node = nodes[i] as HTMLElement;
-      const p = world.sections[i] ?? pos;
-      const isPlayer = i === world.sections.length;
-      target.set(p.x, isPlayer ? 1.94 : 1.72, p.z).project(camera);
-      const x = ((1 + target.x) * size.width) / 2,
-        y = ((1 - target.y) * size.height) / 2;
-      node.style.transform =
-        "translate3d(" + x + "px," + y + "px,0) translate(-50%,-100%)";
-      const coversPlayer =
-        !isPlayer &&
-        Math.abs(target.x - playerScreen.x) * size.width <
-          (mobile ? 72 : 146) &&
-        (target.y - playerScreen.y) * size.height < 55 &&
-        (target.y - playerScreen.y) * size.height > -3.45 * camera.zoom;
-      node.style.visibility =
-        Math.abs(target.x) > 1 || Math.abs(target.y) > 1 || coversPlayer
-          ? "hidden"
-          : "visible";
-    }
-  }
+  if (labels) positionLabels(labels, camera, world, pos, friendPositions, size);
   return camera;
+}
+
+function positionLabels(
+  labels: HTMLDivElement,
+  camera: T.OrthographicCamera | T.PerspectiveCamera,
+  world: Simulation,
+  pos: Point,
+  friendPositions: Point[],
+  size: { width: number; height: number },
+) {
+  const map = camera === world.mapCamera;
+  labels.classList.toggle("zoomed", map && world.mapScale > 1.08);
+  const nodes = labels.children;
+  const playerScreen = target.set(pos.x, 1.94, pos.z).project(camera).clone();
+  const placed: { x: number; y: number }[] = [];
+  for (let i = 0; i < nodes.length; i++) {
+    const node = nodes[i] as HTMLElement;
+    const isPlayer = i >= world.sections.length;
+    if (
+      !map &&
+      (!isPlayer ||
+        (i === world.sections.length && distance(pos, camera.position) < 0.68))
+    ) {
+      node.style.visibility = "hidden";
+      continue;
+    }
+    const p =
+      world.sections[i] ??
+      friendPositions[i - world.sections.length - 1] ??
+      pos;
+    target.set(p.x, isPlayer ? 1.94 : 1.72, p.z).project(camera);
+    if (
+      Math.abs(target.z) > 1 ||
+      Math.abs(target.x) > 1 ||
+      Math.abs(target.y) > 1
+    ) {
+      node.style.visibility = "hidden";
+      continue;
+    }
+    const x = ((1 + target.x) * size.width) / 2;
+    let y = ((1 - target.y) * size.height) / 2;
+    if (isPlayer) {
+      // New visitors can share the same spot at the entrance.
+      while (
+        placed.some(
+          (other) => Math.abs(other.x - x) < 114 && Math.abs(other.y - y) < 30,
+        )
+      )
+        y -= 32;
+      placed.push({ x, y });
+    }
+    node.style.transform =
+      "translate3d(" + x + "px," + y + "px,0) translate(-50%,-100%)";
+    const coversPlayer =
+      !isPlayer &&
+      Math.abs(target.x - playerScreen.x) * size.width <
+        (size.width < 700 ? 72 : 146) &&
+      (target.y - playerScreen.y) * size.height < 55 &&
+      (target.y - playerScreen.y) * size.height > -3.45 * camera.zoom;
+    node.style.visibility = coversPlayer ? "hidden" : "visible";
+  }
 }
 
 function installEnvironment(
@@ -634,7 +703,13 @@ function installEnvironment(
   };
 }
 
+function fitStore(world: Simulation) {
+  world.mapScale = world.mapZoom = 1;
+}
+
 function Scene({
+  friends,
+  onNearby,
   store,
   avatar,
   controls,
@@ -649,9 +724,34 @@ function Scene({
   const { gl, scene } = useThree();
   const assets = useLoader(GLTFLoader, files);
   const world = useMemo(() => createWorld(assets, store), [assets, store]);
-  const hero = useMemo(() => player(assets, avatar), [avatar, assets]);
+  const slot = friends[0]?.selfSlot ?? 0;
+  const hero = useMemo(
+    () => player(assets, avatar, slot),
+    [avatar, assets, slot],
+  );
   useEffect(() => installEnvironment(gl, scene, world), [scene, gl, world]);
 
+  const visitorRef = useRef(
+    new Map<string, { avatar: Avatar; person: Shopper }>(),
+  );
+  useEffect(() => {
+    const visitors = visitorRef.current;
+    for (const [id, entry] of visitors) {
+      if (friends.some((f) => f.id === id && f.avatar === entry.avatar))
+        continue;
+      entry.person.group.removeFromParent();
+      entry.person.outfit?.dispose();
+      visitors.delete(id);
+    }
+    for (const friend of friends) {
+      if (visitors.has(friend.id)) continue;
+      fitStore(world);
+      const person = player(assets, friend.avatar, friend.slot);
+      person.group.position.set(friend.x, 0, friend.z);
+      world.group.add(person.group);
+      visitors.set(friend.id, { avatar: friend.avatar, person });
+    }
+  }, [friends, assets, world]);
   const chatting = !!chat;
   useEffect(() => {
     if (!chatting) return;
@@ -674,11 +774,17 @@ function Scene({
     if (!paused)
       return bindInput(world, hero, gl.domElement, view, browse, talk);
   }, [gl, view, hero, paused, browse, world, talk]);
+  const nearby = useRef<Section | undefined>(undefined);
+
   useFrame(({ size, clock }, delta) => {
     const camera = update(
       world,
       hero,
       labels.current,
+      friends.map(
+        (friend) =>
+          visitorRef.current.get(friend.id)?.person.group.position ?? friend,
+      ),
       paused,
       view,
       size,
@@ -686,6 +792,13 @@ function Scene({
       delta,
       chat,
     );
+    const section = hero.path.length
+      ? undefined
+      : world.display.nearby(hero.group.position);
+    if (section !== nearby.current) {
+      nearby.current = section;
+      onNearby(section);
+    }
     if (signs.current && !chat)
       positionSigns(
         signs.current,
@@ -695,6 +808,20 @@ function Scene({
         size,
         view === "map",
       );
+    for (const friend of friends) {
+      const actor = visitorRef.current.get(friend.id)?.person;
+      if (!actor) continue;
+      const pos = actor.group.position;
+      const d = distance(pos, friend);
+      const dt = Math.min(0.1, delta);
+      const amount = Math.min(1, (dt * 2) / Math.max(d, 0.001));
+      pos.x += (friend.x - pos.x) * amount;
+      pos.z += (friend.z - pos.z) * amount;
+      actor.facing = friend.facing;
+      actor.group.visible =
+        !chat && (view === "map" || distance(pos, camera.position) > 0.75);
+      animate(actor, dt, d > 0.02 ? 1.72 : 0);
+    }
     gl.render(scene, camera);
   }, 1);
   return (
@@ -754,13 +881,14 @@ function Scene({
 export default function World(props: Props) {
   return (
     <Canvas
+      className="store-canvas"
       flat
       onCreated={({ gl }) => {
         gl.toneMapping = T.NeutralToneMapping;
         gl.toneMappingExposure = 1.03;
       }}
       shadows={{ type: T.PCFShadowMap }}
-      dpr={[1, 1.5]}
+      dpr={[1, window.matchMedia("(pointer: coarse)").matches ? 1.25 : 1.5]}
       gl={{ antialias: true, alpha: true }}
       camera={{ near: 0.1, far: 100 }}
     >

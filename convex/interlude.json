@@ -1,0 +1,798 @@
+[
+  {
+    "id": 341425,
+    "handle": "barely-there-base",
+    "category": "Makeup",
+    "featured": false,
+    "title": "Barely There",
+    "description": "Tinted Moisturizer. Some mornings call for a base you can put on without sitting down at the mirror. Work a little outward from the center of the face with your fingers, then leave spots that need more coverage for the next step.",
+    "images": [
+      {
+        "id": 341425,
+        "src": "https://little-interlude-11689b2c.mock.shop/cdn/shop/mock-shop-production-media/_image_studio/11689b2c-025d-4625-9f99-c3499b0c92fa/a3d791a548dd68303d3654c74ac71a368155f9499cbfe651d1168f617eccaeaa.png?width=512",
+        "width": 512,
+        "height": 636,
+        "alt": "Barely There"
+      }
+    ],
+    "variants": [
+      {
+        "id": 754815,
+        "title": "15 mL / Ivory",
+        "price": "24.00",
+        "available": true
+      },
+      {
+        "id": 754816,
+        "title": "15 mL / Peach",
+        "price": "24.00",
+        "available": true
+      },
+      {
+        "id": 754817,
+        "title": "15 mL / Warm Tan",
+        "price": "24.00",
+        "available": true
+      },
+      {
+        "id": 754818,
+        "title": "35 mL / Ivory",
+        "price": "24.00",
+        "available": true
+      },
+      {
+        "id": 754819,
+        "title": "35 mL / Peach",
+        "price": "24.00",
+        "available": true
+      },
+      {
+        "id": 754820,
+        "title": "35 mL / Warm Tan",
+        "price": "24.00",
+        "available": true
+      }
+    ]
+  },
+  {
+    "id": 341435,
+    "handle": "catchlight",
+    "category": "Makeup",
+    "featured": false,
+    "title": "Catchlight",
+    "description": "Lip Gloss. When your lip colour just needs a little lift, dab this at the center rather than starting from scratch. The bottle's neck wipes the wand as it comes out, so it's easy to pick up a little at a time.",
+    "images": [
+      {
+        "id": 341435,
+        "src": "https://little-interlude-11689b2c.mock.shop/cdn/shop/mock-shop-production-media/_image_studio/11689b2c-025d-4625-9f99-c3499b0c92fa/c9f4ac74bc4a41fd4b59da2132bc7678f86336ee20e77b8f4e0ac32d7a3fd086.png?width=512",
+        "width": 512,
+        "height": 636,
+        "alt": "Catchlight"
+      }
+    ],
+    "variants": [
+      {
+        "id": 754837,
+        "title": "Peach",
+        "price": "15.00",
+        "available": true
+      }
+    ]
+  },
+  {
+    "id": 341428,
+    "handle": "cheek-note",
+    "category": "Makeup",
+    "featured": false,
+    "title": "Cheek Note",
+    "description": "Cream Blush. A few taps across the apples of the cheeks can make a pared-back face feel more put together. The shallow pot is easy to reach into, and you can start with a dab and build from there.",
+    "images": [
+      {
+        "id": 341428,
+        "src": "https://little-interlude-11689b2c.mock.shop/cdn/shop/mock-shop-production-media/_image_studio/11689b2c-025d-4625-9f99-c3499b0c92fa/20080f9d50a71f0bd6668df51bac7dc0bd9bbbcf940aad4aced3b65b6d555852.png?width=512",
+        "width": 512,
+        "height": 636,
+        "alt": "Cheek Note"
+      }
+    ],
+    "variants": [
+      {
+        "id": 754827,
+        "title": "Peach",
+        "price": "18.00",
+        "available": true
+      },
+      {
+        "id": 754828,
+        "title": "Coral",
+        "price": "18.00",
+        "available": true
+      }
+    ]
+  },
+  {
+    "id": 341432,
+    "handle": "close-trace",
+    "category": "Makeup",
+    "featured": false,
+    "title": "Close Trace",
+    "description": "Eyeliner Pencil. Rather than drawing one long line, make small strokes from the outer corner inward. Leave them crisp or soften them with a cotton swab before moving on to lashes.",
+    "images": [
+      {
+        "id": 341432,
+        "src": "https://little-interlude-11689b2c.mock.shop/cdn/shop/mock-shop-production-media/_image_studio/11689b2c-025d-4625-9f99-c3499b0c92fa/3b8f71774a9af08b231880c0936b80892a779b770df4aa9cd177285a13bedc09.png?width=512",
+        "width": 512,
+        "height": 636,
+        "alt": "Close Trace"
+      }
+    ],
+    "variants": [
+      {
+        "id": 754833,
+        "title": "Warm Tan",
+        "price": "13.00",
+        "available": true
+      }
+    ]
+  },
+  {
+    "id": 341451,
+    "handle": "color-lip-tint-in-coral-flash-pack-28147857ebbe95e8",
+    "category": "Makeup",
+    "featured": true,
+    "title": "Color Lip Tint in Coral Flash",
+    "description": "Lip Tint. A coral lip tint for a quick pop of color.",
+    "images": [
+      {
+        "id": 341451,
+        "src": "https://little-interlude-11689b2c.mock.shop/cdn/shop/mock-shop-production-media/_image_studio/11689b2c-025d-4625-9f99-c3499b0c92fa/8cc1cf2f6b4271ecd6173285045f54370e672a61129bce5acad85198bc31806d.png?width=512",
+        "width": 512,
+        "height": 640,
+        "alt": "Color Lip Tint in Coral Flash"
+      }
+    ],
+    "variants": [
+      {
+        "id": 754857,
+        "title": "Default Title",
+        "price": "16.00",
+        "available": true
+      }
+    ]
+  },
+  {
+    "id": 341441,
+    "handle": "day-off",
+    "category": "Skincare",
+    "featured": false,
+    "title": "Day Off",
+    "description": "Facial Cleansing Balm. Scoop a little onto dry fingertips and massage it over the areas where makeup tends to cling. Add water to turn it milky, then rinse it away instead of reaching for another cotton pad.",
+    "images": [
+      {
+        "id": 341441,
+        "src": "https://little-interlude-11689b2c.mock.shop/cdn/shop/mock-shop-production-media/_image_studio/11689b2c-025d-4625-9f99-c3499b0c92fa/623a9c1664395cfaa6f8d45479a1bdce16fb8e0535222e1eed4bba7d5599a5dc.png?width=512",
+        "width": 512,
+        "height": 636,
+        "alt": "Day Off"
+      }
+    ],
+    "variants": [
+      {
+        "id": 754845,
+        "title": "20 g / Peach",
+        "price": "22.00",
+        "available": true
+      },
+      {
+        "id": 754846,
+        "title": "65 g / Peach",
+        "price": "22.00",
+        "available": true
+      }
+    ]
+  },
+  {
+    "id": 341438,
+    "handle": "ends-first",
+    "category": "Haircare",
+    "featured": false,
+    "title": "Ends First",
+    "description": "Hair Serum. Reach for this when the ends feel rough after brushing or taking down a ponytail. The dropper lets you start with very little, which is helpful if only the front pieces need attention.",
+    "images": [
+      {
+        "id": 341438,
+        "src": "https://little-interlude-11689b2c.mock.shop/cdn/shop/mock-shop-production-media/_image_studio/11689b2c-025d-4625-9f99-c3499b0c92fa/28c1096d240b60a2c322dc69f3ff7832e479bd293bca54048487e40b147c3f40.png?width=512",
+        "width": 512,
+        "height": 636,
+        "alt": "Ends First"
+      }
+    ],
+    "variants": [
+      {
+        "id": 754842,
+        "title": "Warm Tan",
+        "price": "23.00",
+        "available": true
+      }
+    ]
+  },
+  {
+    "id": 341444,
+    "handle": "eyes-closed",
+    "category": "Skincare",
+    "featured": false,
+    "title": "Eyes Closed",
+    "description": "Reusable Gel Eye Mask. Set it over closed eyes when you'd rather lie back than add another skincare step. The strap leaves your hands free, and the flexible insert can go back in the refrigerator once you're done.",
+    "images": [
+      {
+        "id": 341444,
+        "src": "https://little-interlude-11689b2c.mock.shop/cdn/shop/mock-shop-production-media/_image_studio/11689b2c-025d-4625-9f99-c3499b0c92fa/9355647ddcf067eb184964ce964a0b355a4e8ec8970a470ac4d36c7045bb066e.png?width=512",
+        "width": 512,
+        "height": 636,
+        "alt": "Eyes Closed"
+      }
+    ],
+    "variants": [
+      {
+        "id": 754849,
+        "title": "Pale Sage",
+        "price": "16.00",
+        "available": true
+      }
+    ]
+  },
+  {
+    "id": 341439,
+    "handle": "half-twist",
+    "category": "Haircare",
+    "featured": false,
+    "title": "Half Twist",
+    "description": "Claw Clip. Keep it by the door for the mornings when your hair goes up on the way out. The curved jaws follow the shape of a twist, and the squeeze tabs are broad enough to grip with one hand.",
+    "images": [
+      {
+        "id": 341439,
+        "src": "https://little-interlude-11689b2c.mock.shop/cdn/shop/mock-shop-production-media/_image_studio/11689b2c-025d-4625-9f99-c3499b0c92fa/4ba8fea10734d7c35925fda400f6aaa2cf46eb8864d9e42a10117646333a4019.png?width=512",
+        "width": 512,
+        "height": 636,
+        "alt": "Half Twist"
+      }
+    ],
+    "variants": [
+      {
+        "id": 754843,
+        "title": "Peach",
+        "price": "12.00",
+        "available": true
+      }
+    ]
+  },
+  {
+    "id": 341445,
+    "handle": "hand-break",
+    "category": "Skincare",
+    "featured": false,
+    "title": "Hand Break",
+    "description": "Hand Cream. The backs of the hands and knuckles can be easy to overlook when you're rushing out the door. Work a pea-sized dab over those spots, then smooth whatever is left over the fingers before picking up your keys.",
+    "images": [
+      {
+        "id": 341445,
+        "src": "https://little-interlude-11689b2c.mock.shop/cdn/shop/mock-shop-production-media/_image_studio/11689b2c-025d-4625-9f99-c3499b0c92fa/ccdc2653571e48d2a8cb5fa6aad3ca0878a216dcd9d1fc21a0a8e61adebf1295.png?width=512",
+        "width": 512,
+        "height": 636,
+        "alt": "Hand Break"
+      }
+    ],
+    "variants": [
+      {
+        "id": 754850,
+        "title": "25 mL / Ivory",
+        "price": "13.00",
+        "available": true
+      },
+      {
+        "id": 754851,
+        "title": "60 mL / Ivory",
+        "price": "13.00",
+        "available": true
+      }
+    ]
+  },
+  {
+    "id": 341430,
+    "handle": "in-place",
+    "category": "Makeup",
+    "featured": false,
+    "title": "In Place",
+    "description": "Brow Gel. On days when filling in brows feels like one step too many, a quick brush-through can be the whole routine. Sweep upward at the front and follow the arch outward, using the tip to nudge stray hairs into place.",
+    "images": [
+      {
+        "id": 341430,
+        "src": "https://little-interlude-11689b2c.mock.shop/cdn/shop/mock-shop-production-media/_image_studio/11689b2c-025d-4625-9f99-c3499b0c92fa/666d603f14be53a9417ad6f7a5bab18165fd89241cd60f5dc3f6a2d7364664a2.png?width=512",
+        "width": 512,
+        "height": 636,
+        "alt": "In Place"
+      }
+    ],
+    "variants": [
+      {
+        "id": 754830,
+        "title": "Peach",
+        "price": "14.00",
+        "available": true
+      }
+    ]
+  },
+  {
+    "id": 341436,
+    "handle": "last-pass",
+    "category": "Makeup",
+    "featured": false,
+    "title": "Last Pass",
+    "description": "Setting Mist. Save this for after the face makeup is on and the brushes are put away. Hold the bottle away from your face, close your eyes, and let the spray settle before touching your makeup again.",
+    "images": [
+      {
+        "id": 341436,
+        "src": "https://little-interlude-11689b2c.mock.shop/cdn/shop/mock-shop-production-media/_image_studio/11689b2c-025d-4625-9f99-c3499b0c92fa/a11cee9f751eaaa970a50746bf8c3e2e770896afed124ea84bdbc7c36f5d2d6a.png?width=512",
+        "width": 512,
+        "height": 636,
+        "alt": "Last Pass"
+      }
+    ],
+    "variants": [
+      {
+        "id": 754838,
+        "title": "30 mL / Peach",
+        "price": "19.00",
+        "available": true
+      },
+      {
+        "id": 754839,
+        "title": "80 mL / Peach",
+        "price": "19.00",
+        "available": true
+      }
+    ]
+  },
+  {
+    "id": 341429,
+    "handle": "light-point",
+    "category": "Makeup",
+    "featured": false,
+    "title": "Light Point",
+    "description": "Highlighter Stick. Leave this for the end, when you can see where you want a little light. The rounded bullet follows the top of the cheek, and a fingertip is enough to soften the edge.",
+    "images": [
+      {
+        "id": 341429,
+        "src": "https://little-interlude-11689b2c.mock.shop/cdn/shop/mock-shop-production-media/_image_studio/11689b2c-025d-4625-9f99-c3499b0c92fa/8b53c27a6db70061440682c5269f6f348f57e7c6e7a87a8a7e713e43d3d2f62f.png?width=512",
+        "width": 512,
+        "height": 636,
+        "alt": "Light Point"
+      }
+    ],
+    "variants": [
+      {
+        "id": 754829,
+        "title": "Ivory",
+        "price": "19.00",
+        "available": true
+      }
+    ]
+  },
+  {
+    "id": 341446,
+    "handle": "nail-edge",
+    "category": "Skincare",
+    "featured": false,
+    "title": "Nail Edge",
+    "description": "Cuticle Oil. Slip this into the drawer where you keep your nail file. Brush around the base of each nail and rub it in with a thumb; it's an easy last step even if you're skipping polish.",
+    "images": [
+      {
+        "id": 341446,
+        "src": "https://little-interlude-11689b2c.mock.shop/cdn/shop/mock-shop-production-media/_image_studio/11689b2c-025d-4625-9f99-c3499b0c92fa/ea8150c35476571a183bfe34dd39894bae268e82dcc52b8d2bbd73215b77731f.png?width=512",
+        "width": 512,
+        "height": 636,
+        "alt": "Nail Edge"
+      }
+    ],
+    "variants": [
+      {
+        "id": 754852,
+        "title": "Peach",
+        "price": "11.00",
+        "available": true
+      }
+    ]
+  },
+  {
+    "id": 341448,
+    "handle": "nearby",
+    "category": "Skincare",
+    "featured": false,
+    "title": "Nearby",
+    "description": "Roll-on Fragrance. Touch a little to one wrist before you head out, or reapply after washing your hands. The scent opens with pear and settles into soft musk, and the screw cap keeps the vial closed in a bag.",
+    "images": [
+      {
+        "id": 341448,
+        "src": "https://little-interlude-11689b2c.mock.shop/cdn/shop/mock-shop-production-media/_image_studio/11689b2c-025d-4625-9f99-c3499b0c92fa/dba06f91688cc786dacff14f086add3e3d8645857fb734d3cced249d1c30ebba.png?width=512",
+        "width": 512,
+        "height": 636,
+        "alt": "Nearby"
+      }
+    ],
+    "variants": [
+      {
+        "id": 754854,
+        "title": "Ivory",
+        "price": "21.00",
+        "available": true
+      }
+    ]
+  },
+  {
+    "id": 341431,
+    "handle": "open-glance",
+    "category": "Makeup",
+    "featured": false,
+    "title": "Open Glance",
+    "description": "Mascara. Keep this near the mirror for the mornings when lashes are the only eye step you have time for. Turn the brush upright to reach the corners, then use the length of the wand to sweep from root to tip.",
+    "images": [
+      {
+        "id": 341431,
+        "src": "https://little-interlude-11689b2c.mock.shop/cdn/shop/mock-shop-production-media/_image_studio/11689b2c-025d-4625-9f99-c3499b0c92fa/7a3061c3c24478da1aeef781bdea5a554643bf33c3f46d74d2e2bf4870c311cc.png?width=512",
+        "width": 512,
+        "height": 636,
+        "alt": "Open Glance"
+      }
+    ],
+    "variants": [
+      {
+        "id": 754831,
+        "title": "4 mL / Peach",
+        "price": "20.00",
+        "available": true
+      },
+      {
+        "id": 754832,
+        "title": "9 mL / Peach",
+        "price": "20.00",
+        "available": true
+      }
+    ]
+  },
+  {
+    "id": 341427,
+    "handle": "quiet-touch",
+    "category": "Makeup",
+    "featured": false,
+    "title": "Quiet Touch",
+    "description": "Pressed Powder. By lunchtime, the forehead and sides of the nose are often the only places that need attention. The mirror and puff sit together inside the compact, ready for that bathroom break when you have a minute to spare.",
+    "images": [
+      {
+        "id": 341427,
+        "src": "https://little-interlude-11689b2c.mock.shop/cdn/shop/mock-shop-production-media/_image_studio/11689b2c-025d-4625-9f99-c3499b0c92fa/0bf44e0d5a94c7950a8c8facfbc3adf028165daa983e4378854e44d3c44f7ccd.png?width=512",
+        "width": 512,
+        "height": 636,
+        "alt": "Quiet Touch"
+      }
+    ],
+    "variants": [
+      {
+        "id": 754824,
+        "title": "Ivory",
+        "price": "22.00",
+        "available": true
+      },
+      {
+        "id": 754825,
+        "title": "Peach",
+        "price": "22.00",
+        "available": true
+      },
+      {
+        "id": 754826,
+        "title": "Warm Tan",
+        "price": "22.00",
+        "available": true
+      }
+    ]
+  },
+  {
+    "id": 341450,
+    "handle": "radiant-tinted-moisturizer-spf-25-pack-dac6cb014204af8a",
+    "category": "Makeup",
+    "featured": true,
+    "title": "Radiant Tinted Moisturizer SPF 25",
+    "description": "Tinted Moisturizer. A tinted moisturizer with SPF 25 and a radiant finish for a quick, one-step makeup base.",
+    "images": [
+      {
+        "id": 341450,
+        "src": "https://little-interlude-11689b2c.mock.shop/cdn/shop/mock-shop-production-media/_image_studio/11689b2c-025d-4625-9f99-c3499b0c92fa/9832ab01f07875ad76261ca4de22833b1661b911dd76299e2f1bfa2f9dcddd43.png?width=512",
+        "width": 512,
+        "height": 640,
+        "alt": "Radiant Tinted Moisturizer SPF 25"
+      }
+    ],
+    "variants": [
+      {
+        "id": 754856,
+        "title": "Default Title",
+        "price": "26.00",
+        "available": true
+      }
+    ]
+  },
+  {
+    "id": 341437,
+    "handle": "root-reprise",
+    "category": "Haircare",
+    "featured": false,
+    "title": "Root Reprise",
+    "description": "Dry Shampoo. Lift a section at the part and aim the nozzle at the roots. Give the powder a moment before working it in with your fingertips, then brush through before clipping your hair up or leaving it down.",
+    "images": [
+      {
+        "id": 341437,
+        "src": "https://little-interlude-11689b2c.mock.shop/cdn/shop/mock-shop-production-media/_image_studio/11689b2c-025d-4625-9f99-c3499b0c92fa/9a269b04e8a73c42090fc8f6c55cc252542d9e306f3777c963b0cfaf308a89d9.png?width=512",
+        "width": 512,
+        "height": 636,
+        "alt": "Root Reprise"
+      }
+    ],
+    "variants": [
+      {
+        "id": 754840,
+        "title": "50 mL / Ivory",
+        "price": "18.00",
+        "available": true
+      },
+      {
+        "id": 754841,
+        "title": "150 mL / Ivory",
+        "price": "18.00",
+        "available": true
+      }
+    ]
+  },
+  {
+    "id": 341426,
+    "handle": "second-look",
+    "category": "Makeup",
+    "featured": false,
+    "title": "Second Look",
+    "description": "Concealer. Start with a dot beside the nose or wherever your base hasn't quite covered. The wand deposits enough to tap out with a fingertip, so you can fix a little patch without redoing the rest of your makeup.",
+    "images": [
+      {
+        "id": 341426,
+        "src": "https://little-interlude-11689b2c.mock.shop/cdn/shop/mock-shop-production-media/_image_studio/11689b2c-025d-4625-9f99-c3499b0c92fa/fe94aa077a93bde360480128cc32abbdc756c62006061d0da6d635414f544094.png?width=512",
+        "width": 512,
+        "height": 636,
+        "alt": "Second Look"
+      }
+    ],
+    "variants": [
+      {
+        "id": 754821,
+        "title": "Ivory",
+        "price": "17.00",
+        "available": true
+      },
+      {
+        "id": 754822,
+        "title": "Peach",
+        "price": "17.00",
+        "available": true
+      },
+      {
+        "id": 754823,
+        "title": "Warm Tan",
+        "price": "17.00",
+        "available": true
+      }
+    ]
+  },
+  {
+    "id": 341449,
+    "handle": "sheer-botanical-hydrating-serum-pack-0791a1c6e0c2d45b",
+    "category": "Skincare",
+    "featured": true,
+    "title": "Sheer Botanical Hydrating Serum",
+    "description": "Facial Serum. A sheer botanical facial serum in frosted glass packaging, made to be applied after cleansing and before moisturizer.",
+    "images": [
+      {
+        "id": 341449,
+        "src": "https://little-interlude-11689b2c.mock.shop/cdn/shop/mock-shop-production-media/_image_studio/11689b2c-025d-4625-9f99-c3499b0c92fa/c4e7f08056e316e1882cd1a9d709af935a860621e12c67791a5a817b31d0accb.png?width=512",
+        "width": 512,
+        "height": 640,
+        "alt": "Sheer Botanical Hydrating Serum"
+      }
+    ],
+    "variants": [
+      {
+        "id": 754855,
+        "title": "Default Title",
+        "price": "28.00",
+        "available": true
+      }
+    ]
+  },
+  {
+    "id": 341443,
+    "handle": "slow-sweep",
+    "category": "Skincare",
+    "featured": false,
+    "title": "Slow Sweep",
+    "description": "Facial Roller. Use it after applying moisturizer if you'd like a moment at the mirror before getting on with your day. Let the larger head travel over the jaw and cheeks, then turn the handle to work around the sides of the nose.",
+    "images": [
+      {
+        "id": 341443,
+        "src": "https://little-interlude-11689b2c.mock.shop/cdn/shop/mock-shop-production-media/_image_studio/11689b2c-025d-4625-9f99-c3499b0c92fa/e7fc5d0e376835b9a93eeaa251a8d37c02e8fd9d82002011cb66fa07437815f3.png?width=512",
+        "width": 512,
+        "height": 636,
+        "alt": "Slow Sweep"
+      }
+    ],
+    "variants": [
+      {
+        "id": 754848,
+        "title": "Peach",
+        "price": "21.00",
+        "available": true
+      }
+    ]
+  },
+  {
+    "id": 341433,
+    "handle": "small-hours",
+    "category": "Makeup",
+    "featured": false,
+    "title": "Small Hours",
+    "description": "Eyeshadow Palette. Use one pan across the lid when you're in a hurry, or add depth at the outer corner when you have another minute. The hinge opens to a mirror, so you can make the call wherever you're getting ready.",
+    "images": [
+      {
+        "id": 341433,
+        "src": "https://little-interlude-11689b2c.mock.shop/cdn/shop/mock-shop-production-media/_image_studio/11689b2c-025d-4625-9f99-c3499b0c92fa/1ec612211575ab449102d428183b323cb026b804ff1ae4ca7dfa470aec709155.png?width=512",
+        "width": 512,
+        "height": 636,
+        "alt": "Small Hours"
+      }
+    ],
+    "variants": [
+      {
+        "id": 754834,
+        "title": "Peach",
+        "price": "27.00",
+        "available": true
+      }
+    ]
+  },
+  {
+    "id": 341440,
+    "handle": "soft-loop",
+    "category": "Haircare",
+    "featured": false,
+    "title": "Soft Loop",
+    "description": "Satin Scrunchie. Pull hair back before washing your face, or loop it around a low ponytail on your way out. The covered join keeps the loop smooth when you slide it off and put it on your wrist.",
+    "images": [
+      {
+        "id": 341440,
+        "src": "https://little-interlude-11689b2c.mock.shop/cdn/shop/mock-shop-production-media/_image_studio/11689b2c-025d-4625-9f99-c3499b0c92fa/4ece2269efa00a05ec5caea66c6dc6e35d513c49e09c4145cc47487e74580353.png?width=512",
+        "width": 512,
+        "height": 636,
+        "alt": "Soft Loop"
+      }
+    ],
+    "variants": [
+      {
+        "id": 754844,
+        "title": "Pale Sage",
+        "price": "9.00",
+        "available": true
+      }
+    ]
+  },
+  {
+    "id": 341434,
+    "handle": "soft-spoken",
+    "category": "Makeup",
+    "featured": false,
+    "title": "Soft Spoken",
+    "description": "Tinted Lip Balm. Slip it into the pocket you actually reach for between errands. The rounded tip goes on easily, and the balm texture makes it comfortable to swipe on again after a coffee.",
+    "images": [
+      {
+        "id": 341434,
+        "src": "https://little-interlude-11689b2c.mock.shop/cdn/shop/mock-shop-production-media/_image_studio/11689b2c-025d-4625-9f99-c3499b0c92fa/54bab048568bddea6bf382e50ac75dfcb72f102c232cd2ecdaac08570b028802.png?width=512",
+        "width": 512,
+        "height": 636,
+        "alt": "Soft Spoken"
+      }
+    ],
+    "variants": [
+      {
+        "id": 754835,
+        "title": "Peach",
+        "price": "12.00",
+        "available": true
+      },
+      {
+        "id": 754836,
+        "title": "Coral",
+        "price": "12.00",
+        "available": true
+      }
+    ]
+  },
+  {
+    "id": 341442,
+    "handle": "still-minute",
+    "category": "Skincare",
+    "featured": false,
+    "title": "Still Minute",
+    "description": "Sheet Mask. After washing your face, unfold the damp sheet and ease it into place around the nose and chin. A little serum usually remains after you lift it off; press it into your skin and get on with the evening.",
+    "images": [
+      {
+        "id": 341442,
+        "src": "https://little-interlude-11689b2c.mock.shop/cdn/shop/mock-shop-production-media/_image_studio/11689b2c-025d-4625-9f99-c3499b0c92fa/e741b48f79c206afba90337c2d504b630a26ab3ed56aeda8c12f87955a8bface.png?width=512",
+        "width": 512,
+        "height": 636,
+        "alt": "Still Minute"
+      }
+    ],
+    "variants": [
+      {
+        "id": 754847,
+        "title": "Ivory",
+        "price": "6.00",
+        "available": true
+      }
+    ]
+  },
+  {
+    "id": 341452,
+    "handle": "velvet-glow-cream-blush-in-peach-veil-pack-3b4c5b2e0c17f804",
+    "category": "Makeup",
+    "featured": true,
+    "title": "Velvet Glow Cream Blush in Peach Veil",
+    "description": "Cream Blush. A peach cream blush with a soft glow. Tap it onto the cheeks and blend with your fingertips.",
+    "images": [
+      {
+        "id": 341452,
+        "src": "https://little-interlude-11689b2c.mock.shop/cdn/shop/mock-shop-production-media/_image_studio/11689b2c-025d-4625-9f99-c3499b0c92fa/6e3e5647ee1c98b07ea6ba6c79729090a906a01e20d0b4d877e1c6bcda485636.png?width=512",
+        "width": 512,
+        "height": 640,
+        "alt": "Velvet Glow Cream Blush in Peach Veil"
+      }
+    ],
+    "variants": [
+      {
+        "id": 754858,
+        "title": "Default Title",
+        "price": "22.00",
+        "available": true
+      }
+    ]
+  },
+  {
+    "id": 341447,
+    "handle": "warm-water",
+    "category": "Skincare",
+    "featured": false,
+    "title": "Warm Water",
+    "description": "Bath Soak. Tip a scoop under the running tap and let the crystals dissolve before you step in. The faint lavender scent suits an evening when there's time for a dip but not an elaborate routine.",
+    "images": [
+      {
+        "id": 341447,
+        "src": "https://little-interlude-11689b2c.mock.shop/cdn/shop/mock-shop-production-media/_image_studio/11689b2c-025d-4625-9f99-c3499b0c92fa/a36d8681f2a79bcbc4719308e90f5c80026f300c142ea5a661c9e62cb0743fea.png?width=512",
+        "width": 512,
+        "height": 636,
+        "alt": "Warm Water"
+      }
+    ],
+    "variants": [
+      {
+        "id": 754853,
+        "title": "Ivory",
+        "price": "18.00",
+        "available": true
+      }
+    ]
+  }
+]

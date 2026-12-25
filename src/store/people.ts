@@ -12,24 +12,10 @@ import {
   type Point,
 } from "./layout";
 
-export const peopleFiles = [
-  "emma",
-  "carlos",
-  "olivia",
-  "aisha",
-  "james",
-  "kenji",
-  "andre",
-  "mei",
-] as const;
-type Look = (typeof peopleFiles)[number];
-const shopper: Record<Avatar, Look> = {
-  "Prefer not to say": "emma",
-  Female: "olivia",
-  Male: "carlos",
-};
+import { peopleFiles, shopperLook, type Look } from "./looks";
 
-function human(assets: GLTF[], name: Look, staff: boolean) {
+function human(assets: GLTF[], name: Look, tint?: string) {
+  let outfit: T.MeshStandardMaterial | undefined;
   const asset = assets[peopleFiles.indexOf(name)];
   const skin = clone(asset.scene);
   const group = new T.Group();
@@ -37,10 +23,10 @@ function human(assets: GLTF[], name: Look, staff: boolean) {
     if (!(part instanceof T.Mesh)) return;
     part.castShadow = true;
     part.receiveShadow = true;
-    if (staff && part.name.startsWith("Outfit")) {
-      const uniform = (part.material as T.MeshStandardMaterial).clone();
-      uniform.color.set("#d75272");
-      part.material = uniform;
+    if (tint && (part.name.startsWith("Outfit") || part.name === "Top_shirt")) {
+      outfit = (part.material as T.MeshStandardMaterial).clone();
+      outfit.color.set(tint);
+      part.material = outfit;
     }
     if (part.name === "Hair") {
       const hair = part.material as T.MeshStandardMaterial;
@@ -71,20 +57,10 @@ function human(assets: GLTF[], name: Look, staff: boolean) {
   walk.weight = 0;
   idle.time = peopleFiles.indexOf(name) * 1.4;
   mixer.update(0);
-  if (name === "andre") {
-    for (const [id, color] of [
-      ["Top_shirt", "#bacadd"],
-      ["Trousers", "#384358"],
-      ["Shoes", "#302725"],
-    ]) {
-      const mesh = skin.getObjectByName(id);
-      if (mesh instanceof T.Mesh) mesh.material.color.set(color);
-    }
-  }
   group.add(skin);
   shadow(group, 0, 0, 1.29, 0.97, 0.87);
   shadow(group, 0, 0, 0.65, 0.47, 0.83, 0.013);
-  return { group, mixer, idle, walk, browsing, talking };
+  return { group, mixer, idle, walk, browsing, talking, outfit };
 }
 
 interface Stop extends Point {
@@ -97,12 +73,7 @@ const stop = (x: number, z: number, facing: number, duration = 6): Stop => ({
   facing,
   duration,
 });
-const register = stop(4.8, -1.72, Math.PI, 8);
-const otherRegister = stop(6.55, -1.72, Math.PI, 9);
-const pi = Math.PI;
-const arrivals: [Look, Stop[], Advisor?][] = [
-  ["aisha", [stop(4.48, -3.82, 0.26)]],
-  ["james", [stop(6.6, -3.82, -0.1)]],
+const arrivals: [Look, Stop[], Advisor][] = [
   [
     "kenji",
     [
@@ -117,30 +88,11 @@ const arrivals: [Look, Stop[], Advisor?][] = [
     "aisha",
     [
       stop(4.22, 0.08, -0.94, 4),
-      stop(2.69, 2.61, -1.79),
+      stop(3.94, 1.05, -1.79),
       stop(-2.17, 4.26, -2.48),
       stop(-2.01, 0.72, 1.54),
     ],
     "Aisha",
-  ],
-  [
-    "andre",
-    [
-      stop(-7.02, -0.25, -pi / 2, 8),
-      stop(-6.79, 3.87, pi),
-      stop(-3.1, 0.04, 1.1),
-      register,
-      stop(-3.94, -3.39, 0),
-    ],
-  ],
-  [
-    "mei",
-    [
-      stop(0.93, -3.6, pi, 6),
-      otherRegister,
-      stop(3.92, 1.7, -1.45),
-      stop(-0.41, 0.02, 0),
-    ],
   ],
 ];
 
@@ -149,20 +101,22 @@ function person(
   look: Look,
   point: Point,
   facing: number,
-  staff = false,
+  tint?: string,
 ) {
-  const model = human(assets, look, staff);
+  const model = human(assets, look, tint);
   model.group.position.set(point.x, 0, point.z);
   model.group.rotation.y = facing;
   return { ...model, path: [] as Point[], facing, motion: 0 };
 }
 export type Person = ReturnType<typeof person>;
-export const player = (assets: GLTF[], avatar: Avatar) =>
-  person(assets, shopper[avatar], entrance, Math.PI + 0.36);
+export function player(assets: GLTF[], avatar: Avatar, slot: number) {
+  const { model, tint } = shopperLook(avatar, slot);
+  return person(assets, model, entrance, Math.PI + 0.36, tint);
+}
 export const crowd = (assets: GLTF[]) =>
-  arrivals.map(([look, stops, advisor], index) => ({
+  arrivals.map(([look, stops, advisor]) => ({
     advisor,
-    ...person(assets, look, stops[0], stops[0].facing, index < 4),
+    ...person(assets, look, stops[0], stops[0].facing, "#d75272"),
     stops,
     index: 0,
     wait: stops[0].duration,
@@ -240,7 +194,7 @@ export function wander(
     }
     const pos = group.position;
     // Leave the shopper a little space, even when browsing the same shelf.
-    if (i >= 2 && distance(pos, shopperPosition) < 0.62) {
+    if (distance(pos, shopperPosition) < 0.62) {
       const away = Math.atan2(
         pos.x - shopperPosition.x,
         pos.z - shopperPosition.z,

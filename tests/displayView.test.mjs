@@ -1,69 +1,83 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { DisplayView, walkingPitch } from "../src/store/displayView.ts";
-import { columnOffset, entrance, sections } from "../src/store/layout.ts";
+import { DisplayView } from "../src/store/displayView.ts";
+import {
+  arrivalSpot,
+  availableSlot,
+  start,
+  visitLimit,
+} from "../src/store/arrival.ts";
+import {
+  columnOffset,
+  entrance,
+  sections,
+  walkable,
+} from "../src/store/layout.ts";
 
 const bays = [
-  { left: true, x: -3.37 },
-  { left: false, x: -1.45 },
+  { left: true, x: -3.37, name: "Makeup" },
+  { left: false, x: -1.45, name: "Haircare" },
 ];
-const step = (view, pos, angle, frames = 90) => {
-  for (let i = 0; i < frames; i++) view.advance(pos, angle, 1 / 60);
-};
 
-test("close-ups cover both rows and the ends of the tables", () => {
+test("both sides, columns and ends of each table select its products", () => {
+  const view = new DisplayView(sections, bays);
   for (const table of sections) {
     for (const side of [-1, 1]) {
       for (let col = 1; col <= 5; col++) {
-        const view = new DisplayView(sections, bays);
-        step(
-          view,
-          { x: table.x + columnOffset(col), z: table.z + side * 1.25 },
-          side === 1 ? 0 : Math.PI,
+        assert.equal(
+          view.nearby({
+            x: table.x + columnOffset(col),
+            z: table.z + side * 1.25,
+          }),
+          table.name,
         );
-        assert.ok(view.amount > 0.99);
-        assert.ok(walkingPitch + view.pitchOffset > 0.24);
       }
-      const view = new DisplayView(sections, bays);
-      step(
-        view,
-        { x: table.x + side * 1.96, z: table.z },
-        (side * Math.PI) / 2,
+      assert.equal(
+        view.nearby({ x: table.x + side * 1.96, z: table.z }),
+        table.name,
       );
-      assert.ok(view.amount > 0.99);
     }
   }
 });
-test("wall displays frame the middle shelves at both walls, including at the walk limit", () => {
-  for (const [pos, yaw] of [
-    [{ x: -7.79, z: 3.37 }, Math.PI / 2],
-    [{ x: -1.45, z: -4.39 }, 0],
-  ]) {
-    const view = new DisplayView(sections, bays);
-    step(view, pos, yaw);
-    assert.ok(view.amount > 0.99);
-    assert.ok(Math.abs(walkingPitch + view.pitchOffset) < 0.04);
-    assert.ok(view.setback > 0.65);
+
+test("wall shelves, campaign displays and open aisles", () => {
+  const view = new DisplayView([{ name: "Featured", x: 0.3, z: 2.45 }], bays);
+  assert.equal(view.nearby(entrance), undefined);
+  assert.equal(view.nearby({ x: -7.79, z: 3.37 }), "Makeup");
+  assert.equal(view.nearby({ x: -1.45, z: -4.39 }), "Haircare");
+  assert.equal(view.nearby({ x: 0.3, z: 3.7 }), "Featured");
+  assert.equal(view.nearby({ x: 0.3, z: 0.4 }), undefined);
+});
+
+test("a small step near the threshold keeps the shelf open until departure", () => {
+  const view = new DisplayView(sections, []);
+  const at = (z) => view.nearby({ x: 0.3, z });
+  assert.equal(at(4), undefined);
+  assert.equal(at(3.7), "Fragrance");
+  assert.equal(at(4), "Fragrance");
+  assert.equal(at(4.2), undefined);
+});
+
+test("all shoppers get distinct walkable arrivals without moving an existing host", () => {
+  const visitors = [start];
+  const view = new DisplayView(sections, bays);
+  while (visitors.length < visitLimit) {
+    const spot = arrivalSpot(start, visitors);
+    assert.ok(spot && walkable(spot));
+    assert.equal(view.nearby(spot), undefined);
+    assert.ok(!visitors.includes(spot));
+    visitors.push(spot);
   }
+  assert.equal(arrivalSpot(entrance, [entrance]), undefined);
 });
-test("walking past, facing away and standing at the entrance keep the normal view", () => {
-  const view = new DisplayView(sections, bays);
-  step(view, entrance, 0.375);
-  step(view, { x: -4.9, z: -0.4 }, Math.PI / 2);
-  step(view, { x: -4.9, z: -0.4 }, Math.PI);
-  step(view, { x: -7.79, z: 3.37 }, 0);
-  assert.equal(view.amount, 0);
-});
-test("approach and departure ease smoothly and fully release the camera", () => {
-  const view = new DisplayView(sections, bays);
-  const pos = { x: 0.3, z: 3.7 };
-  step(view, pos, 0, 1);
-  assert.ok(view.amount > 0 && view.amount < 0.15);
-  step(view, pos, 0);
-  assert.ok(view.amount > 0.99);
-  step(view, entrance, 0, 1);
-  assert.ok(view.amount < 1 && view.amount > 0.8);
-  step(view, entrance, 0);
-  for (const delta of [view.amount, view.setback, view.pitchOffset])
-    assert.ok(Math.abs(delta) < 0.001);
+
+test("a host and two friends fill the visit until someone leaves", () => {
+  const visitors = [];
+  for (const slot of [0, 1, 2]) {
+    assert.equal(availableSlot(visitors), slot);
+    visitors.push({ slot });
+  }
+  assert.equal(availableSlot(visitors), null);
+  visitors.splice(1, 1);
+  assert.equal(availableSlot(visitors), 1);
 });

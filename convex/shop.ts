@@ -1,10 +1,24 @@
 import type { ProductInfo } from "./schema";
 
-export const domain = "osmosisbeauty.com";
-export const categories = ["Skincare", "Wellness", "Makeup"] as const;
+import snapshot from "./interlude.json" with { type: "json" };
+export const domain = "little-interlude-11689b2c.liquid.mock.shop";
+export const name = "Little Interlude";
+export const originals = snapshot
+  .filter((p) => p.featured)
+  .map((p) => String(p.id));
+export const categories = ["Skincare", "Haircare", "Makeup"] as const;
 export type Category = (typeof categories)[number];
-export const limit = 10;
-export const perSide = 5;
+const counts = { Skincare: 9, Haircare: 4, Makeup: 15 };
+export function placement(category: Category, slot: number) {
+  const perSide = Math.ceil(counts[category] / 2);
+  const side = slot < perSide ? ("front" as const) : ("back" as const);
+  const count = side === "front" ? perSide : counts[category] - perSide;
+  return {
+    side,
+    column: 3 + (((slot % perSide) - (count - 1) / 2) * 5) / count,
+    facings: category === "Makeup" ? 2 : 3,
+  };
+}
 
 interface Photo {
   id: number;
@@ -16,7 +30,7 @@ interface Photo {
 interface ShopifyProduct {
   id: number;
   title: string;
-  body_html: string | null;
+  description: string;
   images: Photo[];
   variants: {
     id: number;
@@ -34,7 +48,11 @@ function sourceId(id: number) {
 
 function photo(p: Photo) {
   const url = new URL(p.src);
-  if (url.origin !== "https://cdn.shopify.com" || url.username || url.password)
+  if (
+    url.origin !== "https://little-interlude-11689b2c.mock.shop" ||
+    url.username ||
+    url.password
+  )
     throw Error("Unexpected Shopify image host");
   return {
     sourceUrl: url.href,
@@ -45,23 +63,9 @@ function photo(p: Photo) {
   };
 }
 
-function plainText(html: string | null) {
-  return (html ?? "")
-    .replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, " ")
-    .replace(/<[^>]*>/g, " ")
-    .replace(/&nbsp;/gi, " ")
-    .replace(/&amp;/gi, "&")
-    .replace(/&quot;/gi, '"')
-    .replace(/&#39;|&apos;/gi, "'")
-    .replace(/\s+/g, " ")
-    .trim();
-}
-
-export function selectProducts(category: Category, products: ShopifyProduct[]) {
-  // Never enqueue media for products outside this collection's sample.
-  const selected = products.slice(0, limit);
-  if (selected.length !== limit)
-    throw Error(`Incomplete ${category} collection`);
+export function selectProducts(category: Category, selected: ShopifyProduct[]) {
+  if (selected.length !== counts[category])
+    throw Error("Incomplete collection");
   return selected.map((p) => {
     if (!p.title || !p.images[0] || !p.variants.length)
       throw Error("Incomplete product");
@@ -87,7 +91,7 @@ export function selectProducts(category: Category, products: ShopifyProduct[]) {
       shopifyProductId: sourceId(p.id),
       category,
       title: p.title,
-      description: plainText(p.body_html),
+      description: p.description,
       gallery: [...gallery.values()],
       variants,
     };
@@ -98,10 +102,13 @@ export type Sample = (ReturnType<typeof selectProducts>[number] & {
   info?: ProductInfo;
 })[];
 
-export function productUrl(handle: unknown) {
-  if (typeof handle !== "string" || !/^[a-z0-9-]+$/.test(handle))
-    throw Error("Invalid Shopify product handle");
-  return `https://${domain}/products/${handle}`;
+export function inventory(): Sample {
+  return categories.flatMap((category) =>
+    selectProducts(
+      category,
+      snapshot.filter((p) => p.category === category),
+    ),
+  );
 }
 
 // Source and image references stay in the importer and database.
@@ -131,8 +138,11 @@ export function searchable(
 
 export function checkSample(products: Sample) {
   for (const category of categories)
-    if (products.filter((p) => p.category === category).length !== limit)
-      throw Error(`Expected ${limit} ${category} products`);
+    if (
+      products.filter((p) => p.category === category).length !==
+      counts[category]
+    )
+      throw Error(`Expected ${counts[category]} ${category} products`);
   const ids = products.map((p) => p.shopifyProductId);
   const variants = products.flatMap((p) =>
     p.variants.map((v) => v.shopifyVariantId),
@@ -142,17 +152,4 @@ export function checkSample(products: Sample) {
     new Set(variants).size !== variants.length
   )
     throw Error("Duplicate Shopify product or variant across collections");
-}
-
-// Keep returning products in place even when Shopify changes the sort order.
-export function arrange(ids: string[], previous: Map<string, number>) {
-  const open = new Set(Array.from({ length: limit }, (_, i) => i));
-  const slots = new Map<string, number>();
-  for (const id of ids) {
-    const slot = previous.get(id);
-    if (slot !== undefined && open.delete(slot)) slots.set(id, slot);
-  }
-  const free = [...open];
-  for (const id of ids) if (!slots.has(id)) slots.set(id, free.shift()!);
-  return slots;
 }
