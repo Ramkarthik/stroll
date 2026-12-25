@@ -935,3 +935,134 @@ button:disabled {
     padding: 0 9px;
   }
 }
+
+.campaign-banner {
+  position: absolute;
+  top: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  isolation: isolate;
+  background: var(--wine);
+  color: #fff9ed;
+  font: 500 19px/1.15 var(--serif);
+  border: 1px solid var(--trim);
+  box-shadow: 0 3px 16px #27140529;
+  overflow: hidden;
+  border-radius: 12px;
+  min-height: 58px;
+  width: min(28vw, 370px);
+  padding: 9px 18px;
+  text-shadow: 0 1px 5px #000a;
+  overflow-wrap: anywhere;
+}
+.campaign-banner img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -1;
+}
+@media (min-width: 1321px) {
+  header .campaign-banner {
+    position: relative;
+    inset: auto;
+    transform: none;
+    width: min(25vw, 370px);
+  }
+}
+@media (max-width: 1320px) {
+  .campaign-banner {
+    top: 60px;
+    width: min(86vw, 320px);
+    min-height: 44px;
+    font-size: 17px;
+  }
+}
+@media (max-width: 700px), (max-height: 545px) {
+  .campaign-banner {
+    top: 50px;
+    min-height: 36px;
+    font-size: 15px;
+    width: min(80vw, 275px);
+  }
+}
+.fallback .campaign-banner {
+  position: relative;
+  top: auto;
+  opacity: 1;
+  margin-top: 16px;
+  display: block;
+}
+.studio {
+  overflow: auto;
+  background: #f7f4ed;
+  color: #12392f;
+  --wine: #004637;
+}
+.studio form {
+  max-width: 840px;
+  margin: auto;
+  padding: 48px 20px;
+}
+.studio a,
+.guide a {
+  color: var(--wine);
+}
+.studio h1,
+.studio h2 {
+  margin: 24px 0 12px;
+}
+.studio label {
+  display: grid;
+  gap: 6px;
+  margin-top: 16px;
+  font-weight: 600;
+}
+.studio input,
+.kit-grid label {
+  border: 1px solid #dacfc0;
+  background: white;
+  padding: 12px;
+  border-radius: 10px;
+  min-width: 0;
+}
+.studio input[type="color"] {
+  width: 88px;
+  height: 42px;
+  cursor: pointer;
+  padding: 4px;
+}
+.studio small {
+  display: block;
+  font-weight: 400;
+  margin-top: 4px;
+}
+.swatches {
+  display: flex;
+  gap: 32px;
+}
+.kit-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 10px;
+  margin: 16px 0 24px;
+}
+.kit-grid label {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  margin: 0;
+  gap: 12px;
+}
+.kit-grid label:has(:checked) {
+  border-color: var(--wine);
+}
+.kit-grid input {
+  accent-color: var(--wine);
+}
+.kit-grid img {
+  width: 60px;
+  height: 60px;
+  object-fit: contain;
+}

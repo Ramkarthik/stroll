@@ -9,7 +9,7 @@ import {
   type Product,
   type Section,
 } from "./layout";
-import { collection, type Storefront } from "./catalog";
+import { displayStock, type Storefront } from "./catalog";
 import { lightbox } from "./architecture";
 import {
   Model,
@@ -94,7 +94,7 @@ function lettering(
   panel(group, map, x, y, z, w, h);
 }
 
-function packageModel(
+export function packageModel(
   m: Model,
   p: Product,
   x: number,
@@ -260,6 +260,7 @@ function bay(
     if (row < 3) m.box(glow, x, y + 0.454, 0.34, span - 0.03, 0.059, 0.083);
     const spacing = span / 4;
     for (let i = 0; i < 4; i++) {
+      if (!products.length) break;
       const p = products[(i + row * 4) % products.length];
       const center = x + (i - 1.5) * spacing;
       const boxed = (row + i) % 2 === 0;
@@ -316,7 +317,7 @@ function wall(
       left ? 2.99 : 2.65,
       b.name,
       left,
-      collection(store, b.name),
+      displayStock(store, b.name),
       testers,
     );
   if (!left) {
@@ -326,13 +327,40 @@ function wall(
     const ad = new T.TextureLoader().load("/beauty.jpg");
     ad.colorSpace = T.SRGBColorSpace;
     panel(m.group, ad, -4.02, 1.82, 0.316, 2.01, 3.015);
-    m.box("#612139", 5.74, 1.8, 0.185, 5.99, 3.47, 0.06);
+    m.box(
+      store.campaign?.accent ?? "#612139",
+      5.74,
+      1.8,
+      0.185,
+      5.99,
+      3.47,
+      0.06,
+    );
     for (let i = 0; i < 62; i++) {
       const x = 2.83 + i * 0.096;
       if (x < 3.59 || x > 7.67) m.cyl(ash, x, 1.8, 0.21, 0.044, 3.41);
     }
-    lettering(m.group, store.brand, 5.63, 2.35, 0.259, 3.91, 0.67, "#fff9e8");
-    lettering(m.group, "BEAUTY", 5.63, 1.87, 0.253, 1.44, 0.22, "#fff9e8");
+    const campaign = store.campaign;
+    if (campaign?.banner) {
+      const banner = new T.TextureLoader().load(campaign.banner);
+      banner.colorSpace = T.SRGBColorSpace;
+      m.box(campaign.trim, 5.63, 2.39, 0.27, 4.05, 1.32, 0.04);
+      panel(m.group, banner, 5.63, 2.39, 0.3, 3.99, 1.26);
+      lettering(
+        m.group,
+        campaign.title,
+        5.63,
+        2.38,
+        0.32,
+        3.55,
+        0.32,
+        "#fff9e8",
+      );
+      lettering(m.group, store.brand, 5.63, 1.53, 0.27, 1.66, 0.27, "#fff9e8");
+    } else {
+      lettering(m.group, store.brand, 5.63, 2.35, 0.259, 3.91, 0.67, "#fff9e8");
+      lettering(m.group, "BEAUTY", 5.63, 1.87, 0.253, 1.44, 0.22, "#fff9e8");
+    }
     for (const x of [3.64, 7.89]) {
       m.cyl(brass, x, 3.44, 1.22, 0.024, 2.1, 1, 0, half);
       m.cyl(brass, x, 3.13, 2.24, 0.019, 0.66);
@@ -419,6 +447,18 @@ export interface Tester {
   section: Section;
   product: Product;
 }
+const photos = new Map<string, Promise<T.Texture>>();
+export function productPhoto(url: string) {
+  let pending = photos.get(url);
+  if (!pending) {
+    pending = new T.TextureLoader().loadAsync(url).then((map) => {
+      map.colorSpace = T.SRGBColorSpace;
+      return map;
+    });
+    photos.set(url, pending);
+  }
+  return pending;
+}
 const cards = new Map<string, T.Material>();
 function photoCard(product: Product) {
   if (!product.image) return tag(product);
@@ -428,11 +468,12 @@ function photoCard(product: Product) {
     color: 0xfffaf4,
     map: (tag(product) as T.MeshStandardMaterial).map,
   });
-  new T.TextureLoader().load(product.image, (map) => {
-    map.colorSpace = T.SRGBColorSpace;
-    material.map = map;
-    material.needsUpdate = true;
-  });
+  productPhoto(product.image)
+    .then((map) => {
+      material.map = map;
+      material.needsUpdate = true;
+    })
+    .catch(() => photos.delete(product.image!));
   cards.set(product.image, material);
   return material;
 }
@@ -442,6 +483,7 @@ function island(
   s: Storefront["fixtures"][number],
   testers: Tester[],
   products: Product[],
+  campaign?: Storefront["campaign"],
 ) {
   function tester(
     product: Product,
@@ -454,9 +496,14 @@ function island(
       new T.Vector3(x, y + h / 2, z),
       new T.Vector3(products.length === 10 ? 0.54 : 0.59, h, 0.28),
     );
-    testers.push({ box, section: product.category as Section, product });
+    testers.push({
+      box,
+      section: product.featured ? "Featured" : (product.category as Section),
+      product,
+    });
   }
   const { x, z, name } = s;
+  const special = name === "Featured" ? campaign : undefined;
 
   for (const side of [-1, 1]) {
     const mark = texture(1024, 188, (c) => {
@@ -464,7 +511,14 @@ function island(
       c.font = "94px Georgia";
       c.textAlign = "center";
       c.letterSpacing = "10px";
-      c.fillText(name.toUpperCase(), 517, 123, 960);
+      if (special) {
+        c.letterSpacing = "6px";
+        c.font = "42px Georgia";
+        c.fillText("✦   FEATURED   ✦", 512, 54, 930);
+        c.letterSpacing = "1px";
+        c.font = "72px Georgia";
+        c.fillText(special.title, 512, 145, 970);
+      } else c.fillText(name.toUpperCase(), 517, 123, 960);
     });
     const plate = panel(m.group, mark, x, 0.58, z + side * 0.594, 1.95, 0.36);
     if (side < 0) plate.rotation.y = Math.PI;
@@ -472,34 +526,26 @@ function island(
     end.rotation.y = side * half;
   }
   const pink = name === "Makeup" || name === "Haircare";
+  const finish: Finish = special
+    ? [special.accent, lacquer]
+    : pink
+      ? clay
+      : ash;
   shadow(m.group, x, z, 5.2, 2.49, 0.81);
   m.slab(brass, x, 0.093, z, 3.01, 0.18, 1, 0.22);
-  m.slab(pink ? clay : ash, x, 0.536, z, 3.13, 0.79, 1.11, 0.23);
+  m.slab(finish, x, 0.536, z, 3.13, 0.79, 1.11, 0.23);
   for (const side of [-1, 1]) {
     for (let i = -19; i <= 19; i++)
-      m.cyl(
-        pink ? clay : ash,
-        x + i * 0.068,
-        0.534,
-        z + side * 0.553,
-        0.028,
-        0.78,
-      );
+      m.cyl(finish, x + i * 0.068, 0.534, z + side * 0.553, 0.028, 0.78);
     for (let i = -4; i <= 4; i++)
-      m.cyl(
-        pink ? clay : ash,
-        x + side * 1.561,
-        0.534,
-        z + i * 0.07,
-        0.028,
-        0.78,
-      );
+      m.cyl(finish, x + side * 1.561, 0.534, z + i * 0.07, 0.028, 0.78);
   }
   m.slab(brass, x, 0.91, z, 3.19, 0.042, 1.17, 0.22);
   m.slab(ivory, x, 0.986, z, 3.28, 0.12, 1.27, 0.24);
   m.slab(ivory, x, 1.125, z, 2.85, 0.157, 0.53, 0.12);
-  if (products.length === 10) {
-    // Two rows of five shelf groups, with a photo card facing each aisle.
+  if (!products.length) return;
+  if (campaign || products.length === 10) {
+    const card = special && products.length <= 6 ? 0.62 : 0.41;
     for (const p of products) {
       const side = p.side === "front" ? 1 : -1;
       const px = x + columnOffset(p.column);
@@ -519,10 +565,19 @@ function island(
       const face = side === 1 ? 0 : Math.PI;
       m.box(brass, px, 1.104, z + side * 0.556, 0.334, 0.107, 0.02);
       m.decal(tag(p, true), px, 1.104, z + side * 0.568, 0.32, 0.099, face);
-      m.box(brass, px, 1.415, z + side * 0.012, 0.434, 0.434, 0.022);
+      const center = 1.21 + card / 2;
+      m.box(
+        special?.trim ?? brass,
+        px,
+        center,
+        z + side * 0.012,
+        card + 0.024,
+        card + 0.024,
+        0.022,
+      );
       const image = photoCard(p);
-      m.decal(image, px, 1.415, z + side * 0.025, 0.41, 0.41, face);
-      tester(p, px, 1.21, z + side * 0.141, 0.43);
+      m.decal(image, px, center, z + side * 0.025, card, card, face);
+      tester(p, px, 1.21, z + side * 0.141, card + 0.02);
     }
     return;
   }
@@ -709,12 +764,15 @@ function lounge(m: Model) {
 export function interior(store: Storefront) {
   const bays = demoBays.map((b) => ({
     ...b,
-    name: store.fixtures[sections.findIndex((s) => s.name === b.name)].name,
+    name:
+      store.campaign && b.name === "Fragrance"
+        ? ("Makeup" as const)
+        : store.fixtures[sections.findIndex((s) => s.name === b.name)].name,
   }));
   const m = new Model();
   const testers: Tester[] = [];
   store.fixtures.forEach((s) =>
-    island(m, s, testers, collection(store, s.name)),
+    island(m, s, testers, displayStock(store, s.name), store.campaign),
   );
   till(m, store.brand);
   lounge(m);

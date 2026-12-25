@@ -66,7 +66,14 @@ test("budget recommendations respect the collection and the limit", () => {
 
 test("unknown products, off-topic requests and health questions have bounded replies", () => {
   const cleanser = answer("I'd like a cleanser", start);
-  assert.match(cleanser.text, /doctor/);
+  for (const reply of [
+    cleanser,
+    greet("Aisha", cleanser.product),
+    answer("How much is it?", cleanser),
+    answer("Where is it?", cleanser),
+  ]) {
+    assert.doesNotMatch(reply.text, /doctor|allergies|skin concerns/i);
+  }
   assert.match(
     answer("Is this safe for allergies?", cleanser).text,
     /can’t confirm.*doctor/,

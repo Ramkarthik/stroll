@@ -20,10 +20,7 @@ export const peopleFiles = [
   "james",
   "kenji",
   "andre",
-  "priya",
   "mei",
-  "hannah",
-  "luca",
 ] as const;
 type Look = (typeof peopleFiles)[number];
 const shopper: Record<Avatar, Look> = {
@@ -127,15 +124,6 @@ const arrivals: [Look, Stop[], Advisor?][] = [
     "Aisha",
   ],
   [
-    "priya",
-    [
-      register,
-      stop(2.46, 2.4, -pi / 2),
-      stop(-0.46, 3.76, pi),
-      stop(1.52, -0.4, pi),
-    ],
-  ],
-  [
     "andre",
     [
       stop(-7.02, -0.25, -pi / 2, 8),
@@ -146,30 +134,12 @@ const arrivals: [Look, Stop[], Advisor?][] = [
     ],
   ],
   [
-    "hannah",
-    [
-      stop(-4.54, -3.68, pi, 9),
-      stop(-4.81, -0.32, pi),
-      stop(-2.13, 2.9, -pi / 2),
-      stop(-6.63, 4.3, -pi / 2),
-    ],
-  ],
-  [
     "mei",
     [
       stop(0.93, -3.6, pi, 6),
       otherRegister,
       stop(3.92, 1.7, -1.45),
       stop(-0.41, 0.02, 0),
-    ],
-  ],
-  [
-    "luca",
-    [
-      stop(-4.61, 3.83, pi, 11),
-      stop(-6.02, 0.52, 0.3),
-      stop(-2.66, -1.45, -1.55),
-      stop(-0.23, -3.71, pi),
     ],
   ],
 ];

@@ -12,7 +12,7 @@ import {
   type GLTF,
 } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
-import { advisors, type Advisor } from "./advisor";
+import { advisors, type Advisor, type Chat } from "./advisor";
 import { ConversationView, nearest, positionSigns } from "./conversationView";
 import { DisplayView, walkingPitch } from "./displayView";
 import { Steering } from "./steering";
@@ -39,7 +39,6 @@ export interface Controls {
   reset: () => void;
   visit: (section: Section, product?: Product) => void;
   nearest: () => Advisor;
-  speak: () => void;
 }
 export type View = "third" | "first" | "map";
 interface Props {
@@ -50,7 +49,7 @@ interface Props {
   labels: RefObject<HTMLDivElement | null>;
   browse: (section: Section, product?: Product) => void;
   paused: boolean;
-  advisor?: Advisor;
+  chat?: Chat;
   talk: (name: Advisor) => void;
   signs: RefObject<HTMLDivElement | null>;
 }
@@ -174,7 +173,6 @@ function attachShopper(world: Simulation, hero: Shopper) {
 function storeControls(world: Simulation, hero: Shopper, view: View): Controls {
   return {
     nearest: () => nearest(world.staff, hero.group.position),
-    speak: () => world.conversation.speak(),
     zoom(step) {
       zoom(world, view, 1.24 ** step);
     },
@@ -413,7 +411,7 @@ function update(
   size: { width: number; height: number },
   time: number,
   delta: number,
-  advisor?: Advisor,
+  chat?: Chat,
 ) {
   const dt = Math.min(0.1, delta);
   const { keys, shop, focus, steering } = world;
@@ -465,10 +463,11 @@ function update(
     world.destination = undefined;
   }
   animate(hero, dt, moving ? 1.72 : 0);
-  wander(world.people, dt, time, pos, advisor);
-  if (advisor) {
-    const rep = world.staff[advisor];
-    const portrait = world.conversation.frame(advisor, rep, pos, size, dt);
+  world.conversation.restore();
+  wander(world.people, dt, time, pos, chat?.name);
+  if (chat) {
+    const rep = world.staff[chat.name];
+    const portrait = world.conversation.frame(chat, rep, pos, size, dt);
     shop.left.visible = shop.back.visible = true;
     world.room.update(pos, portrait, false, dt);
     hero.group.visible = world.marker.visible = world.goal.visible = false;
@@ -630,6 +629,7 @@ function installEnvironment(
   return () => {
     scene.environment = null;
     env.dispose();
+    world.conversation.leave();
     world.room.reflection.dispose();
   };
 }
@@ -642,7 +642,7 @@ function Scene({
   browse,
   paused,
   view,
-  advisor,
+  chat,
   signs,
   talk,
 }: Props) {
@@ -651,6 +651,18 @@ function Scene({
   const world = useMemo(() => createWorld(assets, store), [assets, store]);
   const hero = useMemo(() => player(assets, avatar), [avatar, assets]);
   useEffect(() => installEnvironment(gl, scene, world), [scene, gl, world]);
+
+  const chatting = !!chat;
+  useEffect(() => {
+    if (!chatting) return;
+    const panel = gl.domElement.closest("main")?.querySelector(".chat-dialog");
+    if (!panel) return;
+    const resize = new ResizeObserver(([entry]) => {
+      world.conversation.panelHeight = entry.contentRect.height;
+    });
+    resize.observe(panel);
+    return () => resize.disconnect();
+  }, [chatting, gl, world]);
 
   useEffect(() => attachShopper(world, hero), [world, hero]);
   useImperativeHandle(controls, () => storeControls(world, hero, view), [
@@ -672,9 +684,9 @@ function Scene({
       size,
       clock.elapsedTime,
       delta,
-      advisor,
+      chat,
     );
-    if (signs.current && !advisor)
+    if (signs.current && !chat)
       positionSigns(
         signs.current,
         world.staff,
@@ -726,7 +738,7 @@ function Scene({
         color="#ffe8ce"
       />
       <mesh
-        visible={view === "map" && !advisor}
+        visible={view === "map" && !chat}
         rotation-x={-Math.PI / 2}
         position-y={-0.35}
         receiveShadow

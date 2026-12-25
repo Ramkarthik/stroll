@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { changeQuantity, readCart, type CartLine } from "./store/cart";
-const key = "stroll:cart:osmosisbeauty.com";
-export function useCart() {
+export function useCart(ids?: string[]) {
+  const key =
+    "stroll:cart:osmosisbeauty.com" +
+    (ids ? ":" + [...ids].sort().join(",") : "");
   const [lines, setLines] = useState<CartLine[]>(() => {
     try {
       return readCart(localStorage.getItem(key));
@@ -9,18 +11,21 @@ export function useCart() {
       return [];
     }
   });
-  function update(productId: string, variantId: string, delta: number) {
-    const next = changeQuantity(lines, productId, variantId, delta);
+  function save(next: CartLine[]) {
     setLines(next);
     try {
-      localStorage.setItem(key, JSON.stringify(next));
+      if (next.length) localStorage.setItem(key, JSON.stringify(next));
+      else localStorage.removeItem(key);
     } catch {
       /* Private browsing can restrict persistence. */
     }
   }
   return {
     lines,
-    update,
+    update(productId: string, variantId: string, delta: number) {
+      save(changeQuantity(lines, productId, variantId, delta));
+    },
+    clear: () => save([]),
     count: lines.reduce((total, item) => total + item.quantity, 0),
   };
 }

@@ -1,0 +1,98 @@
+[
+  {
+    "id": "8268143525997",
+    "name": "Let it Glow Skincare Kit",
+    "category": "Skincare",
+    "description": "A three-step skincare gift featuring Cleanse, Replenish and Nourish.",
+    "image": "/holiday/let-it-glow-skincare-kit.jpg",
+    "variants": [
+      {
+        "id": "45866883121261",
+        "title": "Default Title",
+        "price": "140.00",
+        "available": true,
+        "image": null
+      }
+    ]
+  },
+  {
+    "id": "8268141396077",
+    "name": "Sugar & Spice Mask Set",
+    "category": "Skincare",
+    "description": "Sugar Plum and Apple Spice enzyme masks with a Mini Multi Tool and a Feathering Fan Brush.",
+    "image": "/holiday/sugar-spice-mask-set.jpg",
+    "variants": [
+      {
+        "id": "45866863165549",
+        "title": "Default Title",
+        "price": "120.00",
+        "available": true,
+        "image": null
+      }
+    ]
+  },
+  {
+    "id": "8268140478573",
+    "name": "Under the Mistletoe Lip Kit",
+    "category": "Makeup",
+    "description": "A trio of Superfood Lip Oils in Clear, Rose and Garnet.",
+    "image": "/holiday/under-the-mistletoe-lip-kit.jpg",
+    "variants": [
+      {
+        "id": "45866858545261",
+        "title": "Default Title",
+        "price": "65.00",
+        "available": true,
+        "image": null
+      }
+    ]
+  },
+  {
+    "id": "8268136185965",
+    "name": "Merry & Bright Eye Kit",
+    "category": "Makeup",
+    "description": "Illuminate Eye & Lip Treatment, Amplify Mascara Noir and an Osmosis eye mask.",
+    "image": "/holiday/merry-bright-eye-kit.jpg",
+    "variants": [
+      {
+        "id": "45866742841453",
+        "title": "Default Title",
+        "price": "90.00",
+        "available": true,
+        "image": null
+      }
+    ]
+  },
+  {
+    "id": "8268145918061",
+    "name": "All is Calm Wellness Kit",
+    "category": "Wellness",
+    "description": "Three wellness elixirs including Digestive Relief, Relax & Unwind and Skin Perfection.",
+    "image": "/holiday/all-is-calm-wellness-kit.jpg",
+    "variants": [
+      {
+        "id": "45866893213805",
+        "title": "Default Title",
+        "price": "90.00",
+        "available": true,
+        "image": null
+      }
+    ]
+  },
+  {
+    "id": "8268142018669",
+    "name": "Winter Renewal MD Kit",
+    "category": "Skincare",
+    "description": "A winter skincare trio with StemFactor MD, Remedy MD and Lift Away.",
+    "image": "/holiday/winter-renewal-md-kit.jpg",
+    "variants": [
+      {
+        "id": "45866875519085",
+        "title": "Default Title",
+        "price": "220.00",
+        "available": true,
+        "image": null
+      }
+    ]
+  }
+]

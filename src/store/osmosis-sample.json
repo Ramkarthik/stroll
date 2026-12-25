@@ -1,0 +1,600 @@
+[
+  {
+    "id": "7118816804973",
+    "name": "Dual Foundation Brush",
+    "category": "Makeup",
+    "description": "Offering a dual-purpose design, this brush features a traditional paddle for liquid or cream foundation on one end and densely packed, slanted fibers on the other for buffing and blending.",
+    "side": "back",
+    "column": 1,
+    "facings": 3,
+    "image": "https://hardy-moose-763.convex.cloud/api/storage/c1563fa6-2d63-4caa-8cfe-17f148265f51",
+    "variants": [
+      {
+        "available": true,
+        "id": "40787932643437",
+        "image": "https://hardy-moose-763.convex.cloud/api/storage/c1563fa6-2d63-4caa-8cfe-17f148265f51",
+        "price": "44.00",
+        "title": "Default Title"
+      }
+    ]
+  },
+  {
+    "id": "7117661306989",
+    "name": "Ultimate Fan Brush",
+    "category": "Makeup",
+    "description": "This brush is your go-to tool for expert makeup application. Its extra-large fan effortlessly sweeps and blends powders, bronzers, highlighters, and blushes for a flawless finish.",
+    "side": "back",
+    "column": 2,
+    "facings": 3,
+    "image": "https://hardy-moose-763.convex.cloud/api/storage/9da17a01-887d-40f8-a3c2-8e30df535e10",
+    "variants": [
+      {
+        "available": true,
+        "id": "40785844732013",
+        "image": "https://hardy-moose-763.convex.cloud/api/storage/9da17a01-887d-40f8-a3c2-8e30df535e10",
+        "price": "36.00",
+        "title": "Default Title"
+      }
+    ]
+  },
+  {
+    "id": "7117204095085",
+    "name": "Essential Blender Brush",
+    "category": "Makeup",
+    "description": "With a densely packed, flattened design, this brush is your essential blender and buffer for a polished finish, working flawlessly with liquid, cream, or powder products.",
+    "side": "back",
+    "column": 3,
+    "facings": 3,
+    "image": "https://hardy-moose-763.convex.cloud/api/storage/bd69b61c-d19a-40cf-8c21-316358739313",
+    "variants": [
+      {
+        "available": true,
+        "id": "40785270374509",
+        "image": "https://hardy-moose-763.convex.cloud/api/storage/bd69b61c-d19a-40cf-8c21-316358739313",
+        "price": "42.00",
+        "title": "Default Title"
+      }
+    ]
+  },
+  {
+    "id": "7117111558253",
+    "name": "The Powder Brush",
+    "category": "Makeup",
+    "description": "Ideal for powdered foundation, blush, or highlighter, this brush's tapered shape allows for precise application on every facial area, including hard-to-reach spots like the under-eye and around the nose. Its dense, ultra-soft birstles ensure smooth, even coverage.",
+    "side": "back",
+    "column": 4,
+    "facings": 3,
+    "image": "https://hardy-moose-763.convex.cloud/api/storage/4b7fa3e0-8dc9-450f-88df-636ae8b11bcf",
+    "variants": [
+      {
+        "available": true,
+        "id": "40785156309101",
+        "image": "https://hardy-moose-763.convex.cloud/api/storage/4b7fa3e0-8dc9-450f-88df-636ae8b11bcf",
+        "price": "46.00",
+        "title": "Default Title"
+      }
+    ]
+  },
+  {
+    "id": "7003507097709",
+    "name": "Repair Lip Therapy",
+    "category": "Makeup",
+    "description": "Love your lips! Repair Lip Therapy provides intensive hydration, a subtle glossy finish, and a touch of color. This enhanced formula is infused with ingredients to promote smooth, youthful, hydrated lips with amazing antioxidant protection and wrinkle-reduction benefits. Experience the transformative power of Repair Lip Therapy.",
+    "side": "back",
+    "column": 5,
+    "facings": 3,
+    "image": "https://hardy-moose-763.convex.cloud/api/storage/651148ce-8d3e-40e5-9caf-6539106ee0f2",
+    "variants": [
+      {
+        "available": true,
+        "id": "40627618840685",
+        "image": "https://hardy-moose-763.convex.cloud/api/storage/a81fc03e-dfed-4778-931d-68874a24a20d",
+        "price": "34.00",
+        "title": "Blush"
+      },
+      {
+        "available": true,
+        "id": "40716022087789",
+        "image": "https://hardy-moose-763.convex.cloud/api/storage/3a7dafe0-3b94-4dd8-92eb-83ac8c906411",
+        "price": "34.00",
+        "title": "Naturale"
+      }
+    ]
+  },
+  {
+    "id": "8268140478573",
+    "name": "Under the Mistletoe Lip Kit",
+    "category": "Makeup",
+    "description": "Treat your lips to the perfect holiday glow with the Under the Mistletoe Lip Kit. This limited-edition collection features three nourishing Superfood Lip Oil shades—Clear, Rose, and Garnet—to hydrate, soften, and enhance lips with a glossy, non-sticky finish. Infused with antioxidant-rich botanical oils, each shade delivers lasting moisture while leaving lips looking smoother, fuller, and beautifully radiant. Wear them alone for a sheer wash of color or layer over your favorite lip color for added shine. Whether you're gifting someone special or indulging yourself, this festive trio keeps lips healthy, hydrated, and mistletoe-ready all season long.",
+    "side": "front",
+    "column": 1,
+    "facings": 3,
+    "image": "https://hardy-moose-763.convex.cloud/api/storage/25d805ea-3ddc-458a-88a7-df9b415c5757",
+    "variants": [
+      {
+        "available": true,
+        "id": "45866858545261",
+        "image": "https://hardy-moose-763.convex.cloud/api/storage/25d805ea-3ddc-458a-88a7-df9b415c5757",
+        "price": "65.00",
+        "title": "Default Title"
+      }
+    ]
+  },
+  {
+    "id": "7891513442413",
+    "name": "Highlighting Quad",
+    "category": "Makeup",
+    "description": "Elevate your natural radiance with our new Highlighting Quad, featuring four lightweight, blendable powders infused with nourishing botanicals for a healthy, glow-from-within finish that lasts all day.",
+    "side": "front",
+    "column": 2,
+    "facings": 3,
+    "image": "https://hardy-moose-763.convex.cloud/api/storage/6bbc7929-c31b-4ff7-a6f0-d67ce5d67969",
+    "variants": [
+      {
+        "available": true,
+        "id": "43676752674925",
+        "image": "https://hardy-moose-763.convex.cloud/api/storage/6bbc7929-c31b-4ff7-a6f0-d67ce5d67969",
+        "price": "46.00",
+        "title": "Default Title"
+      }
+    ]
+  },
+  {
+    "id": "7591723860077",
+    "name": "Amplify Maximizing Mascara",
+    "category": "Makeup",
+    "description": "Amplify Maximizing Mascara—a breakthrough lash enhancer crafted for dramatic results. This innovative formula not only delivers bold volume, length, and definition but also nourishes lashes with every application.",
+    "side": "front",
+    "column": 3,
+    "facings": 3,
+    "image": "https://hardy-moose-763.convex.cloud/api/storage/0fa139a4-3a1b-40de-bf73-6a704dec9582",
+    "variants": [
+      {
+        "available": true,
+        "id": "42000383869037",
+        "image": "https://hardy-moose-763.convex.cloud/api/storage/0fa139a4-3a1b-40de-bf73-6a704dec9582",
+        "price": "30.00",
+        "title": "Default Title"
+      }
+    ]
+  },
+  {
+    "id": "7181347881069",
+    "name": "Satin Treatment Primer",
+    "category": "Makeup",
+    "description": "Our Satin Treatment Primer is a luxurious formula that delivers a soft focus, satin finish. This semi-matte primer not only perfects your look but also nurtures your skin with a blend of antioxidants and soothing actives. Experience the magic of shine-free, healthy skin and long-lasting makeup.",
+    "side": "front",
+    "column": 4,
+    "facings": 3,
+    "image": "https://hardy-moose-763.convex.cloud/api/storage/0e9f1fbf-afdf-4578-9992-c40ceb282532",
+    "variants": [
+      {
+        "available": true,
+        "id": "40974906261613",
+        "image": "https://hardy-moose-763.convex.cloud/api/storage/0e9f1fbf-afdf-4578-9992-c40ceb282532",
+        "price": "58.00",
+        "title": "Default Title"
+      }
+    ]
+  },
+  {
+    "id": "7181342212205",
+    "name": "Radiance Treatment Primer",
+    "category": "Makeup",
+    "description": "Our Radiance Treatment Primer is a luxurious formula that unveils a radiant, luminous complexion. This primer not only perfects your look but also nourishes your skin with a blend of antioxidants and soothing ingredients. Experience the magic of glowing, healthy skin and long-lasting makeup.",
+    "side": "front",
+    "column": 5,
+    "facings": 3,
+    "image": "https://hardy-moose-763.convex.cloud/api/storage/44d9e9aa-3d06-4662-8320-b032f5d52515",
+    "variants": [
+      {
+        "available": true,
+        "id": "40974815330413",
+        "image": "https://hardy-moose-763.convex.cloud/api/storage/44d9e9aa-3d06-4662-8320-b032f5d52515",
+        "price": "58.00",
+        "title": "Default Title"
+      }
+    ]
+  },
+  {
+    "id": "3964892807277",
+    "name": "Enrich",
+    "category": "Skincare",
+    "description": "Sell Out Risk: HIGH Wake up to radiance with this decadent night cream. Infused with nourishing vitamins, antioxidants, apricot oil, and blueberry for holistic calming and nourishment. Liquid Crystals and fruit oils deliver deep hydration, while S. Chirata reduces the appearance of wrinkles in just 7 days. Indulge in the luxury of beauty sleep with this enriching formula. THIS PRODUCT: Luxurious, intensive moisturizer Powerful superfoods",
+    "side": "back",
+    "column": 1,
+    "facings": 3,
+    "image": "https://hardy-moose-763.convex.cloud/api/storage/572c4e35-6c11-4385-ae17-40b991ad8dac",
+    "variants": [
+      {
+        "available": true,
+        "id": "31779184771181",
+        "image": "https://hardy-moose-763.convex.cloud/api/storage/572c4e35-6c11-4385-ae17-40b991ad8dac",
+        "price": "75.00",
+        "title": "30 mL"
+      }
+    ]
+  },
+  {
+    "id": "3964791881837",
+    "name": "Infuse Mist",
+    "category": "Skincare",
+    "description": "Winner of the 2022 Dermascope Aestheticians Choice Awards for Best Soothing Mist Enhance your daily routine. This natural face toner works wonders when applied after a skin serum, unlocking the full potential of your skincare regimen. Immerse your skin in nutrient-rich goodness and let it shine with a renewed, radiant glow! THIS PRODUCT: Enhances product penetration Promotes supple, hydrated skin Delivers peptides and antioxidants",
+    "side": "back",
+    "column": 2,
+    "facings": 3,
+    "image": "https://hardy-moose-763.convex.cloud/api/storage/40c4c64b-c08a-4224-bc47-b451e25c64b1",
+    "variants": [
+      {
+        "available": true,
+        "id": "31779178676333",
+        "image": "https://hardy-moose-763.convex.cloud/api/storage/40c4c64b-c08a-4224-bc47-b451e25c64b1",
+        "price": "29.00",
+        "title": "2.7 fl. oz. | 80mL"
+      }
+    ]
+  },
+  {
+    "id": "4044882411629",
+    "name": "Hydrate",
+    "category": "Skincare",
+    "description": "As Seen on Good Morning America Powered by potent plumping ingredients, Hydrate helps visibly reduce the appearance of fine lines and wrinkles while supporting firmer, more resilient-looking skin. Advanced anti-aging ingredients help improve the look of tone and elasticity for a healthy, radiant glow. THIS PRODUCT: Skin-smoothing peptide formula Weightless moisture encourages suppleness Restore resilience and elasticity",
+    "side": "back",
+    "column": 3,
+    "facings": 3,
+    "image": "https://hardy-moose-763.convex.cloud/api/storage/b7d589ee-4ef1-465e-a0a9-df553378f8d5",
+    "variants": [
+      {
+        "available": true,
+        "id": "29962479435885",
+        "image": "https://hardy-moose-763.convex.cloud/api/storage/b7d589ee-4ef1-465e-a0a9-df553378f8d5",
+        "price": "72.00",
+        "title": "Default Title"
+      }
+    ]
+  },
+  {
+    "id": "3964804792429",
+    "name": "Catalyst",
+    "category": "Skincare",
+    "description": "A clinically proven Vitamin C serum that helps brighten, smooth, and firm while visibly improving uneven tone, pigmentation, redness, and texture for a radiant, youthful-looking complexion.",
+    "side": "back",
+    "column": 4,
+    "facings": 3,
+    "image": "https://hardy-moose-763.convex.cloud/api/storage/726e7ff6-4ffb-4bb2-a1ef-3bc79555ffc3",
+    "variants": [
+      {
+        "available": true,
+        "id": "31779174580333",
+        "image": "https://hardy-moose-763.convex.cloud/api/storage/726e7ff6-4ffb-4bb2-a1ef-3bc79555ffc3",
+        "price": "144.00",
+        "title": "30 mL"
+      }
+    ]
+  },
+  {
+    "id": "4044807274605",
+    "name": "Nourish",
+    "category": "Skincare",
+    "description": "As Seen on Good Morning America Winner of the 2026 Skin Anarchy Awards for Best Facial Oil Nourish Avocado Facial Oil is a wonder-working, frequency-enhanced organic avocado oil. This exquisite virgin, cold-pressed oil effortlessly boosts the skin's plumpness and refines its elasticity. Its easy absorption promotes skin integrity and suppleness while enhancing skin radiance, leaving it adorned with a timeless, luminous glow.",
+    "side": "back",
+    "column": 5,
+    "facings": 3,
+    "image": "https://hardy-moose-763.convex.cloud/api/storage/b9883fc0-4c5f-4c83-b020-5a5a8cc65c57",
+    "variants": [
+      {
+        "available": true,
+        "id": "29962060562541",
+        "image": "https://hardy-moose-763.convex.cloud/api/storage/b9883fc0-4c5f-4c83-b020-5a5a8cc65c57",
+        "price": "68.00",
+        "title": "Default Title"
+      }
+    ]
+  },
+  {
+    "id": "3964810952813",
+    "name": "Rescue",
+    "category": "Skincare",
+    "description": "Sell Out Risk: HIGH As seen on Good Morning America , Rescue Epidermal Repair Serum is a lightweight, restorative treatment designed to calm stressed skin and support visible skin recovery. Powered by patented Trioxolane (Ozonized Ethyl Oleate), it helps reduce the appearance of redness, irritation, and blemishes while supporting a smoother, more balanced complexion.",
+    "side": "front",
+    "column": 1,
+    "facings": 3,
+    "image": "https://hardy-moose-763.convex.cloud/api/storage/8e62d270-d77b-4a16-a3a2-72cee436ffad",
+    "variants": [
+      {
+        "available": true,
+        "id": "31779166814317",
+        "image": "https://hardy-moose-763.convex.cloud/api/storage/8e62d270-d77b-4a16-a3a2-72cee436ffad",
+        "price": "150.00",
+        "title": "30 mL"
+      }
+    ]
+  },
+  {
+    "id": "3963025031277",
+    "name": "Purify",
+    "category": "Skincare",
+    "description": "Winner of the 2024 Dermascope Aestheticians' Choice Awards for Best Cleanser Sell Out Risk: HIGH This remarkable formula pampers your skin with nature's finest! This enzyme cleanser is a gentle exfoliating face wash enriched with kumquat, kiwi, neem fruit, and the soothing touch of Bromelain from pineapple. Designed to cater to the unique needs of blemishes and aging skin, this cleanser enchants your senses with the delicate papaya enzyme for gentle exfoliation, a rich lather that caresses your skin's barrier with loving care, and pineapple refreshment for dazzling glowing skin. THIS PRODUCT: Gentle enzymatic exfoliation Rich lather detoxifies impurities Refreshes to reveal supple skin",
+    "side": "front",
+    "column": 2,
+    "facings": 3,
+    "image": "https://hardy-moose-763.convex.cloud/api/storage/f979160c-1c69-4594-9c1a-61fac136f130",
+    "variants": [
+      {
+        "available": true,
+        "id": "29574117097581",
+        "image": "https://hardy-moose-763.convex.cloud/api/storage/f979160c-1c69-4594-9c1a-61fac136f130",
+        "price": "28.00",
+        "title": "1.69 fl. oz | 50 mL"
+      },
+      {
+        "available": true,
+        "id": "29574117130349",
+        "image": "https://hardy-moose-763.convex.cloud/api/storage/d898c01b-e0aa-49f4-9a22-7a5424a1588c",
+        "price": "44.00",
+        "title": "6.7 fl. oz | 200 mL"
+      }
+    ]
+  },
+  {
+    "id": "3964884910189",
+    "name": "StemFactor",
+    "category": "Skincare",
+    "description": "As Seen on Good Morning America ! Sell Out Risk: HIGH Powered by advanced exosome technology, this clinically proven growth factor serum delivers next-level skin rejuvenation. Using patented methods to feed stem cells and fibroblasts to help replenish the skin’s natural supply of growth factors and essential proteins. The result? Visible improvement in the appearance of aging and damage, with smoother, firmer, more radiant-looking skin.",
+    "side": "front",
+    "column": 3,
+    "facings": 3,
+    "image": "https://hardy-moose-763.convex.cloud/api/storage/013c3a30-99cd-4c87-91c0-9de8265e6f22",
+    "variants": [
+      {
+        "available": true,
+        "id": "31779165798509",
+        "image": "https://hardy-moose-763.convex.cloud/api/storage/013c3a30-99cd-4c87-91c0-9de8265e6f22",
+        "price": "150.00",
+        "title": "30 mL"
+      }
+    ]
+  },
+  {
+    "id": "3965031972973",
+    "name": "Quench",
+    "category": "Skincare",
+    "description": "Sell Out Risk: HIGH A lightweight daily face moisturizer that hydrates, refreshes, and supports a healthy skin barrier.",
+    "side": "front",
+    "column": 4,
+    "facings": 3,
+    "image": "https://hardy-moose-763.convex.cloud/api/storage/369107b6-91d0-4a3a-8611-c575e1e7770e",
+    "variants": [
+      {
+        "available": true,
+        "id": "29584988962925",
+        "image": "https://hardy-moose-763.convex.cloud/api/storage/369107b6-91d0-4a3a-8611-c575e1e7770e",
+        "price": "64.00",
+        "title": "1.69 fl. oz. | 50 mL"
+      },
+      {
+        "available": true,
+        "id": "29584988995693",
+        "image": "https://hardy-moose-763.convex.cloud/api/storage/ebb570ff-36d8-44c9-9c9b-47840fa8c10a",
+        "price": "215.00",
+        "title": "6.7 fl. oz. | 200 mL"
+      }
+    ]
+  },
+  {
+    "id": "3964801843309",
+    "name": "Correct",
+    "category": "Skincare",
+    "description": "Unlock next-level results with this powerful yet gentle Vitamin A serum. Featuring retinaldehyde and an advanced delivery system, it’s formulated with 9 collagen stimulators and 7 potent antioxidants to visibly firm and smooth. By supporting cell renewal, barrier strength, and overall skin vitality, it helps create a healthier environment for radiant, youthful-looking skin — without compromising comfort.",
+    "side": "front",
+    "column": 5,
+    "facings": 3,
+    "image": "https://hardy-moose-763.convex.cloud/api/storage/6d058e8c-0ad3-4020-beb1-ee9a41dab624",
+    "variants": [
+      {
+        "available": true,
+        "id": "31779164913773",
+        "image": "https://hardy-moose-763.convex.cloud/api/storage/6d058e8c-0ad3-4020-beb1-ee9a41dab624",
+        "price": "104.00",
+        "title": "30 mL"
+      }
+    ]
+  },
+  {
+    "id": "3976296792173",
+    "name": "Immune Defense Elixir",
+    "category": "Wellness",
+    "description": "Improve your odds during the winter season by giving your immune system a boost with this innovative elixir! Treated with proprietary frequencies to help support well-being, Immune Defense is designed to promote healthy immunity through the winter and other seasons. * *These statements have not been evaluated by the Food and Drug Administration. This product is not intended to diagnose, treat, cure, or prevent any disease.",
+    "side": "back",
+    "column": 1,
+    "facings": 3,
+    "image": "https://hardy-moose-763.convex.cloud/api/storage/8ac92a95-7552-40ac-96ce-1b2902937630",
+    "variants": [
+      {
+        "available": true,
+        "id": "31811903225965",
+        "image": "https://hardy-moose-763.convex.cloud/api/storage/8ac92a95-7552-40ac-96ce-1b2902937630",
+        "price": "24.00",
+        "title": "460 mL"
+      },
+      {
+        "available": true,
+        "id": "32062661034093",
+        "image": "https://hardy-moose-763.convex.cloud/api/storage/8ac92a95-7552-40ac-96ce-1b2902937630",
+        "price": "264.00",
+        "title": "12 Pack"
+      }
+    ]
+  },
+  {
+    "id": "3976221917293",
+    "name": "Digestive Support",
+    "category": "Wellness",
+    "description": "Promote effortless digestion with this fast-acting supplement. Formulated with bioidentical enzymes that match our own, Digestive Support works to assist the breakdown of dairy, fats, proteins, and carbs to enhance nutrient absorption, increase energy, and reduce toxicity for a healthy gut and clear skin.* *These statements have not been evaluated by the Food and Drug Administration. This product is not intended to diagnose, treat, cure, or prevent any disease.",
+    "side": "back",
+    "column": 2,
+    "facings": 3,
+    "image": "https://hardy-moose-763.convex.cloud/api/storage/05c71362-77ea-4b86-95e2-9f3d82adfd04",
+    "variants": [
+      {
+        "available": true,
+        "id": "29641482633325",
+        "image": "https://hardy-moose-763.convex.cloud/api/storage/05c71362-77ea-4b86-95e2-9f3d82adfd04",
+        "price": "52.00",
+        "title": "Default Title"
+      }
+    ]
+  },
+  {
+    "id": "3976315437165",
+    "name": "Hormone Relief Elixir",
+    "category": "Wellness",
+    "description": "Get relief from hormonal discomforts safely with this remarkable supplement. Hormone Relief uses clinically-proven frequency technology.* *These statements have not been evaluated by the Food and Drug Administration. This product is not intended to diagnose, treat, cure, or prevent any disease.",
+    "side": "back",
+    "column": 3,
+    "facings": 3,
+    "image": "https://hardy-moose-763.convex.cloud/api/storage/4de96c0d-a3dc-4498-a2c5-0b0eb472fbc0",
+    "variants": [
+      {
+        "available": true,
+        "id": "29641696706669",
+        "image": "https://hardy-moose-763.convex.cloud/api/storage/4de96c0d-a3dc-4498-a2c5-0b0eb472fbc0",
+        "price": "36.00",
+        "title": "Default Title"
+      }
+    ]
+  },
+  {
+    "id": "7196504785005",
+    "name": "Digestive Aid",
+    "category": "Wellness",
+    "description": "NEW NAME. SAME TRUSTED FORMULA. (Formerly Skin Aid - Skin Clearing Booster) Healthy skin begins with a healthy foundation. Digestive Aid features a synergistic blend of Organic Triphala, Organic Psyllium, and Beta-Carotene to promote bowel regularity, support a balanced gut microbiome, and helps protect cells from everyday damage to support healthy aging. By nourishing digestive wellness from within, this targeted formula complements your skincare routine and supports overall skin wellness. Pair with Clear as part of your daily regimen for a comprehensive inside-out approach to healthy-looking skin.* *These statements have not been evaluated by the Food and Drug Administration. This product is not intended to diagnose, treat, cure, or prevent any disease. If under a medical professional's supervision or taking prescription medication, we advise consumers to consult with their doctor, pharmacist, or other medical professional before consuming any dietary supplement.",
+    "side": "back",
+    "column": 4,
+    "facings": 3,
+    "image": "https://hardy-moose-763.convex.cloud/api/storage/38b635d2-7fb9-4afe-b09d-1ec92e453cf8",
+    "variants": [
+      {
+        "available": true,
+        "id": "41052664660077",
+        "image": "https://hardy-moose-763.convex.cloud/api/storage/38b635d2-7fb9-4afe-b09d-1ec92e453cf8",
+        "price": "48.00",
+        "title": "Default Title"
+      }
+    ]
+  },
+  {
+    "id": "6584539971693",
+    "name": "Elevate",
+    "category": "Wellness",
+    "description": "Elevate provides the components for ATP production. ATP (Adenosine Triphosphate) is a powerful tool for healthy skin, brain, muscle, and other activity. This supplement \"elevates\" many important aspects of your life.* *These statements have not been evaluated by the Food and Drug Administration. This product is not intended to diagnose, treat, cure, or prevent any disease.",
+    "side": "back",
+    "column": 5,
+    "facings": 3,
+    "image": "https://hardy-moose-763.convex.cloud/api/storage/e5660ee8-6b74-436b-b07f-bfc59bf73ed2",
+    "variants": [
+      {
+        "available": true,
+        "id": "39398496600173",
+        "image": "https://hardy-moose-763.convex.cloud/api/storage/e5660ee8-6b74-436b-b07f-bfc59bf73ed2",
+        "price": "76.00",
+        "title": "Default Title"
+      }
+    ]
+  },
+  {
+    "id": "3976236957805",
+    "name": "Clear",
+    "category": "Wellness",
+    "description": "NEW NAME. SAME TRUSTED FORMULA. (Formerly Skin Clarifier - 10-Day Blemish Cleanse) Support your wellness from the inside out with our targeted 10-day formula designed to promote digestive regularity and healthy sinus function. By supporting the body's natural ability to manage excess mucus, Clear alleviates congestion and complements your daily skincare routine and helps lay the foundation for healthy-looking skin and whole-body wellness. Pair with Digestive Aid as part of your daily regimen for a comprehensive inside-out approach to healthy-looking skin.* *These statements have not been evaluated by the Food and Drug Administration. This product is not intended to diagnose, treat, cure, or prevent any disease.",
+    "side": "front",
+    "column": 1,
+    "facings": 3,
+    "image": "https://hardy-moose-763.convex.cloud/api/storage/833b1064-d67a-42ee-8a10-6e8cd106fc5d",
+    "variants": [
+      {
+        "available": true,
+        "id": "29641509568621",
+        "image": "https://hardy-moose-763.convex.cloud/api/storage/833b1064-d67a-42ee-8a10-6e8cd106fc5d",
+        "price": "68.00",
+        "title": "Default Title"
+      }
+    ]
+  },
+  {
+    "id": "4630153199725",
+    "name": "Recovery",
+    "category": "Wellness",
+    "description": "Winner of the 2025 Dermascope Aestheticians' Choice Awards for Best Supplement Recovery supports healthy structural fat pad volume to maintain firm and timeless skin. By restoring critical nutrients to the body, Recovery alleviates the need for volume fillers while creating a much more natural, youthful appearance. Recovery's nutraceutical properties also help support your unique prebiotic population and provide essential fatty acids, like omega-7.* *These statements have not been evaluated by the Food and Drug Administration. This product is not intended to diagnose, treat, cure, or prevent any disease.",
+    "side": "front",
+    "column": 2,
+    "facings": 3,
+    "image": "https://hardy-moose-763.convex.cloud/api/storage/4762ec44-e64d-45b1-bb60-48d7dfcdc110",
+    "variants": [
+      {
+        "available": true,
+        "id": "32443556462701",
+        "image": "https://hardy-moose-763.convex.cloud/api/storage/4762ec44-e64d-45b1-bb60-48d7dfcdc110",
+        "price": "159.00",
+        "title": "Default Title"
+      }
+    ]
+  },
+  {
+    "id": "3976342208621",
+    "name": "Skin Perfection Elixir",
+    "category": "Wellness",
+    "description": "This supplement is a must for flawless skin and healthy digestion. Skin Perfection contains our exclusive, clinically proven technology that targets the source.* *These statements have not been evaluated by the Food and Drug Administration. This product is not intended to diagnose, treat, cure, or prevent any disease.",
+    "side": "front",
+    "column": 3,
+    "facings": 3,
+    "image": "https://hardy-moose-763.convex.cloud/api/storage/222eff95-f728-40c6-a473-b52ebb6067a0",
+    "variants": [
+      {
+        "available": true,
+        "id": "31812175102061",
+        "image": "https://hardy-moose-763.convex.cloud/api/storage/222eff95-f728-40c6-a473-b52ebb6067a0",
+        "price": "36.00",
+        "title": "125 mL"
+      }
+    ]
+  },
+  {
+    "id": "3976210284653",
+    "name": "Environmental Detox",
+    "category": "Wellness",
+    "description": "NEW NAME. SAME TRUSTED FORMULA. (Formerly Skin Defense - Environmental & Hormonal Detox) Research estimates that our bodies process one million toxins per day including heavy metals, estrogen toxins, pesticides, plastics, and food preservatives. Environmental Detox is a powerful combination of purifying ingredients. It supports hormone balance, skin clarity, and the body's natural metabolism. Reveal a clearer complexion and a healthier you!* *These statements have not been evaluated by the Food and Drug Administration. This product is not intended to diagnose, treat, cure, or prevent any disease.",
+    "side": "front",
+    "column": 4,
+    "facings": 3,
+    "image": "https://hardy-moose-763.convex.cloud/api/storage/bf6c2e42-ead0-4d55-bc8b-040e745a0f83",
+    "variants": [
+      {
+        "available": true,
+        "id": "39890183258221",
+        "image": "https://hardy-moose-763.convex.cloud/api/storage/bf6c2e42-ead0-4d55-bc8b-040e745a0f83",
+        "price": "68.00",
+        "title": "90 Capsules"
+      }
+    ]
+  },
+  {
+    "id": "4841827237997",
+    "name": "Regenerate",
+    "category": "Wellness",
+    "description": "Winner of the WellSpa360 Reader’s Choice Awards for Best Ingestibles Regenerate provides support for the skin and liver with the optimal blend of critical amino acids. The liver extract contains the perfect balance of fat-soluble vitamins such as Vitamin D and a collection of potent, bioavailable antioxidants to reveal a healthy, more radiant skin and body.* *These statements have not been evaluated by the Food and Drug Administration. This product is not intended to diagnose, treat, cure, or prevent any disease.",
+    "side": "front",
+    "column": 5,
+    "facings": 3,
+    "image": "https://hardy-moose-763.convex.cloud/api/storage/686c4956-6881-40d2-9e93-42f1519d0b8b",
+    "variants": [
+      {
+        "available": true,
+        "id": "33155849060461",
+        "image": "https://hardy-moose-763.convex.cloud/api/storage/686c4956-6881-40d2-9e93-42f1519d0b8b",
+        "price": "89.00",
+        "title": "Default Title"
+      }
+    ]
+  }
+]

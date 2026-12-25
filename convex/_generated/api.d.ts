@@ -8,9 +8,15 @@
  * @module
  */
 
+import type * as advisor from "../advisor.js";
+import type * as ai from "../ai.js";
 import type * as catalog from "../catalog.js";
 import type * as importer from "../importer.js";
+import type * as lib_productPage from "../lib/productPage.js";
+import type * as lib_shopping from "../lib/shopping.js";
+import type * as models from "../models.js";
 import type * as osmosis from "../osmosis.js";
+import type * as voice from "../voice.js";
 
 import type {
   ApiFromModules,
@@ -19,9 +25,15 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  advisor: typeof advisor;
+  ai: typeof ai;
   catalog: typeof catalog;
   importer: typeof importer;
+  "lib/productPage": typeof lib_productPage;
+  "lib/shopping": typeof lib_shopping;
+  models: typeof models;
   osmosis: typeof osmosis;
+  voice: typeof voice;
 }>;
 
 /**

@@ -7,8 +7,12 @@ export type Feed = NonNullable<
 >;
 type Item = Feed["products"][number];
 export const columnOffset = (column = 3) => (column - 3) * 0.55;
-export type Product = (typeof catalog)[number] &
-  Partial<Pick<Item, "side" | "column" | "facings" | "image" | "variants">>;
+export type Product = (typeof catalog)[number] & {
+  variantId?: string;
+  featured?: boolean;
+} & Partial<
+    Pick<Item, "side" | "column" | "facings" | "image" | "variants" | "info">
+  >;
 export type Point = { x: number; z: number };
 export type Avatar = "Male" | "Female" | "Prefer not to say";
 export const sections = [

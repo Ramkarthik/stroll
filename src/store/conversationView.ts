@@ -1,6 +1,7 @@
 import * as T from "three";
-import { advisors, type Advisor } from "./advisor";
+import { advisors, type Advisor, type Chat } from "./advisor";
 import { distance, walkable, type Point } from "./layout";
+import { presentation } from "./presentation";
 import { animate, type Person } from "./people";
 
 type Staff = Record<Advisor, Person>;
@@ -37,34 +38,54 @@ function portraitPosition(rep: Point, shopper: Point) {
 
 export class ConversationView {
   camera = new T.PerspectiveCamera(44, 1, 0.04, 100);
-  private active?: Advisor;
+  panelHeight = 0;
+  private active?: Chat;
   private speech = 0;
+  private held?: ReturnType<typeof presentation>;
   private anchor: Point = { x: 0, z: 0 };
 
-  speak() {
-    this.speech = 3.8;
+  restore() {
+    this.held?.restore();
   }
   leave() {
+    this.held?.dispose();
+    this.held = undefined;
     this.active = undefined;
   }
 
-  frame(name: Advisor, rep: Person, shopper: Point, size: Size, dt: number) {
+  frame(chat: Chat, rep: Person, shopper: Point, size: Size, dt: number) {
     const pos = rep.group.position;
-    if (this.active !== name) {
-      this.anchor = portraitPosition(pos, shopper);
-      this.active = name;
-      this.speak();
+    if (this.active !== chat) {
+      if (this.active?.name !== chat.name)
+        this.anchor = portraitPosition(pos, shopper);
+      this.active = chat;
+      this.speech = 3.8;
     }
     rep.facing = Math.atan2(this.anchor.x - pos.x, this.anchor.z - pos.z);
     this.speech -= dt;
     animate(rep, dt, 0, this.speech > 0);
+    const p = chat.product;
+    if (
+      this.held &&
+      (this.held.actor !== rep ||
+        this.held.product.id !== p?.id ||
+        this.held.product.variantId !== p?.variantId)
+    ) {
+      this.held.dispose();
+      this.held = undefined;
+    }
+    if (p && !this.held) this.held = presentation(rep, p);
+    this.held?.pose(dt);
     const camera = this.camera;
     const { width, height } = size;
     const sheet = width <= 760 && height > 500;
     // Frame the advisor in the visible space beside (or above) the dialogue.
     camera.position.set(this.anchor.x, 1.59, this.anchor.z);
-    camera.lookAt(pos.x, sheet ? 1.51 : 1.3, pos.z);
-    const frameHeight = sheet ? 1.84 : 1.28;
+    const panel = sheet ? Math.min(this.panelHeight, height * 0.85) : 0;
+    // Leave enough space above either chat sheet for the lowered hand.
+    const aim = chat.name === "Kenji" ? 1.43 : 1.34;
+    camera.lookAt(pos.x, sheet ? aim : 1.3, pos.z);
+    const frameHeight = sheet ? (1.06 * height) / (height - panel) : 1.28;
     camera.fov = T.MathUtils.radToDeg(
       2 * Math.atan(frameHeight / (2 * distance(this.anchor, pos))),
     );
@@ -72,7 +93,7 @@ export class ConversationView {
       width,
       height,
       sheet ? 0 : Math.min(410, width * 0.4) / 2 + width * 0.02,
-      sheet ? height * 0.305 : 0,
+      panel / 2,
       width,
       height,
     );

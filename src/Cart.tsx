@@ -1,3 +1,5 @@
+import { useState } from "react";
+import { reportCheckoutError } from "./sentry";
 import { Minus, Plus, ShoppingBag } from "lucide-react";
 import { reviewCart } from "./store/cart";
 import type { useCart } from "./useCart";
@@ -11,6 +13,7 @@ export function Cart({
   cart: ReturnType<typeof useCart>;
   back: () => void;
 }) {
+  const [failed, setFailed] = useState(false);
   const { items, url } = reviewCart(store, cart.lines);
   return (
     <>
@@ -53,18 +56,28 @@ export function Cart({
         <>
           <p>
             {url
-              ? "Review final prices and availability in your Osmosis Beauty cart."
+              ? "Checkout clears your Stroll cart and opens Osmosis Beauty for review."
               : "Remove unavailable items or reduce the number of products to continue."}
           </p>
           <button
             className="primary visit"
             disabled={!url}
             onClick={() => {
-              if (url) location.assign(url);
+              if (!url) return;
+              try {
+                location.assign(url);
+                cart.clear();
+              } catch (error) {
+                reportCheckoutError(error);
+                setFailed(true);
+              }
             }}
           >
             <ShoppingBag /> Checkout
           </button>
+          {failed && (
+            <p role="alert">Checkout couldn’t open. Please try again.</p>
+          )}
         </>
       )}
       <button className="surface visit" onClick={back}>

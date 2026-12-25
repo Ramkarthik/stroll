@@ -1,20 +1,53 @@
 import { demo, collection, type Storefront } from "./catalog.ts";
 import type { Product, Section } from "./layout.ts";
+import { guard, medical, withinBudget } from "../../convex/lib/shopping.ts";
+
+import {
+  availableProduct,
+  resolveSteps,
+  shoppingConcerns,
+  stepRefs,
+  updateConcerns,
+  type AdvisorSession,
+  type Step,
+} from "./advisorSession.ts";
+import {
+  conflict,
+  localRoutine,
+  picksFor,
+  requestedProduct,
+  requestKind,
+  routineReply,
+  routineTotal,
+} from "./routines.ts";
 
 export const advisors = ["Aisha", "Kenji"] as const;
 export type Advisor = (typeof advisors)[number];
 
+export interface Chat {
+  name: Advisor;
+  product?: Product;
+}
+
 export interface Reply {
   text: string;
+  spoken?: string;
   choices: string[];
   product?: Product;
   section?: Section;
   browsing?: boolean;
+  fallback?: boolean;
+  routine?: Step[];
+  changes?: string[];
+  concerns?: string[];
 }
 
-const welcome = ["Help me choose", "Find a product", "I'm buying a gift"];
-const caution =
-  "For allergies or skin concerns, please check with your doctor before use.";
+const welcome = [
+  "Build a routine",
+  "Help me choose",
+  "Find a product",
+  "I'm buying a gift",
+];
 const picks: Partial<Record<Section, string>> = {
   Fragrance: "muse",
   Skincare: "milk",
@@ -41,14 +74,143 @@ const price = "How much is it?";
 const details = "Tell me more";
 const alternative = "Another option";
 
+// The chat passes the full tab session even across a detour to another product.
+function context(question: string, previous: Reply, session?: AdvisorSession) {
+  const concerns = updateConcerns(
+    session?.concerns ?? previous.concerns ?? [],
+    question,
+  );
+  const routine = session?.routine ?? previous.routine ?? [];
+  const mentioned = updateConcerns([], question).length > 0;
+  const kind = requestKind(question, { concerns, routine }, mentioned);
+  return { concerns, routine, kind, mentioned };
+}
+
+type Context = ReturnType<typeof context>;
+
+function guardedReply(text: string, ctx: Context, store: Storefront): Reply {
+  // Apply explicit shopping exclusions locally even if the same message
+  // discloses an allergy. Never make a personal safety assessment.
+  if (
+    text === medical &&
+    ctx.routine.length &&
+    ctx.routine.some((s) => conflict(s.product, ctx.concerns))
+  ) {
+    const edit = localRoutine("", store, ctx, true);
+    return { ...edit, text, concerns: ctx.concerns };
+  }
+  return { text, choices: welcome, concerns: ctx.concerns };
+}
+
+export async function assist(
+  question: string,
+  advisor: Advisor,
+  previous: Reply,
+  store: Storefront,
+  previousQuestion?: string,
+  session?: AdvisorSession,
+  voice = false,
+): Promise<Reply> {
+  const ctx = context(question, previous, session);
+  const blocked = guard(question);
+  if (blocked) return guardedReply(blocked, ctx, store);
+  const query = normalize(question);
+  const local = () => catalogReply(question, previous, store, ctx);
+  if (
+    !store.askAdvisor ||
+    /^(help me choose|find a product|im buying a gift|hi|hello|hey|good morning|good evening|thanks|thank you|bye|goodbye)$/.test(
+      query,
+    ) ||
+    (previous.browsing &&
+      store.categories.some((s) => normalize(s) === query)) ||
+    (previous.product && query === normalize(price))
+  )
+    return { ...local(), concerns: ctx.concerns };
+
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const concerns = shoppingConcerns(ctx.concerns);
+  try {
+    const result = await Promise.race([
+      store.askAdvisor({
+        advisor,
+        question,
+        ...(voice && { voice }),
+        productId: previous.product?.id,
+        variantId: previous.product?.variantId,
+        previousQuestion:
+          previousQuestion && !guard(previousQuestion)
+            ? previousQuestion
+            : undefined,
+        ...(concerns.length && { concerns }),
+        ...(ctx.routine.length && { routine: stepRefs(ctx.routine) }),
+      }),
+      new Promise<null>((resolve) => {
+        timer = setTimeout(() => resolve(null), 26000);
+      }),
+    ]);
+    if (result) {
+      const memory = { concerns: ctx.concerns };
+      const summary = voice && result.spoken ? { spoken: result.spoken } : {};
+      if (result.routine) {
+        const steps = resolveSteps(store, result.routine);
+        if (
+          !steps ||
+          (!result.revised && steps.length < 2) ||
+          steps.some((s) => conflict(s.product, ctx.concerns)) ||
+          !withinBudget(question, routineTotal(steps)) ||
+          (ctx.kind === "revise" && !result.revised)
+        )
+          return { ...local(), ...memory };
+        return {
+          ...routineReply(
+            result.text,
+            steps,
+            result.revised ? ctx.routine : undefined,
+          ),
+          ...summary,
+          ...memory,
+        };
+      }
+      if (!result.productId) {
+        if (
+          result.text !== medical &&
+          ((ctx.kind === "revise" && ctx.mentioned) ||
+            /^build a (new )?routine$/.test(query))
+        )
+          return { ...local(), ...memory };
+        return { text: result.text, choices: welcome, ...summary, ...memory };
+      }
+      const product = availableProduct(
+        store,
+        result.productId,
+        result.variantId,
+      );
+      if (!product)
+        return {
+          text: "That option is unavailable. Would you like to explore a collection?",
+          choices: store.categories,
+          ...memory,
+        };
+      if (ctx.kind !== "product" || conflict(product, ctx.concerns))
+        return { ...local(), ...memory };
+      return { ...about(product, result.text), ...summary, ...memory };
+    }
+  } catch {
+    // A disconnected storefront can still answer from its local catalog.
+  } finally {
+    clearTimeout(timer);
+  }
+  return { ...local(), concerns: ctx.concerns, fallback: true };
+}
+
 function about(
   product: Product,
   text: string,
   choices = [price, details, alternative],
 ): Reply {
-  const section = product.category as Section;
+  const section = product.featured ? "Featured" : (product.category as Section);
   return {
-    text: section === "Skincare" ? text + " " + caution : text,
+    text,
     product,
     section,
     choices,
@@ -166,6 +328,22 @@ function suggest(
 }
 
 export function answer(input: string, previous: Reply, store = demo): Reply {
+  const ctx = context(input, previous);
+  const blocked = guard(input);
+  if (blocked) return guardedReply(blocked, ctx, store);
+  const result = catalogReply(input, previous, store, ctx);
+  return { ...result, concerns: ctx.concerns };
+}
+
+function catalogReply(
+  input: string,
+  previous: Reply,
+  store: Storefront,
+  ctx: Context,
+): Reply {
+  const { kind, concerns, mentioned } = ctx;
+  if (kind !== "product")
+    return localRoutine(input, store, ctx, kind === "revise");
   const categories = store.categories;
   const query = normalize(input);
   const product = matchProduct(query, store.products);
@@ -176,16 +354,48 @@ export function answer(input: string, previous: Reply, store = demo): Reply {
   const section =
     (product?.category as Section | undefined) ?? category ?? previous.section;
   if (
-    /\b(allerg\w*|sensitive|rash|acne|eczema|pregnan\w*|irritation|safe|reaction|doctor|medical)\b/.test(
+    concerns.length &&
+    !/^(how much is it|tell me more|where|find a product|help me choose|im buying a gift|hi|hello|thanks|thank you)\b/.test(
       query,
-    )
+    ) &&
+    !(previous.browsing && category)
   ) {
-    return {
-      text: `I can share the product description, but I can’t confirm whether it’s safe for you. ${caution}`,
-      product: current,
-      section,
-      choices: current ? [details, "Find a product"] : welcome,
-    };
+    const options = picksFor(store, concerns, input);
+    const exact = product && query.includes(normalize(product.name));
+    const pick = exact
+      ? options.find((p) => p.id === product.id)
+      : requestedProduct(input, options);
+    if (pick) return recommend(pick);
+    if (product || requestedProduct(input, store.products))
+      return {
+        text: "I couldn’t find a match for that item with your preferences.",
+        choices: welcome,
+      };
+    if (
+      mentioned &&
+      !/\b(recommend|suggest|need|want|what|choose|looking)\b/.test(query)
+    )
+      return {
+        text: "I’ll keep that in mind for this tab. Would you like one product or a routine?",
+        choices: ["Build a routine", "Recommend one product"],
+      };
+    if (
+      !category &&
+      /\b(recommend|suggest|one product|something)\b/.test(query)
+    ) {
+      const pick = options.find((p) => p.category === "Skincare");
+      if (pick) return recommend(pick);
+    }
+    store = { ...store, products: options };
+  }
+  if (
+    !product &&
+    !previous.browsing &&
+    !concerns.length &&
+    /\b(a|an|one|recommend|suggest|looking for|want|need)\b/.test(query)
+  ) {
+    const item = requestedProduct(input, picksFor(store, concerns, input));
+    if (item) return recommend(item);
   }
   if (query === "find a product") {
     return {
@@ -230,7 +440,7 @@ export function answer(input: string, previous: Reply, store = demo): Reply {
   if (locating && (product || reference) && current) {
     return about(
       current,
-      `${current.name} is at the ${current.category} table. Shall we head over?`,
+      `${current.name} is at the ${current.featured ? "Featured" : current.category} table. Shall we head over?`,
     );
   }
   if (category && !product && (locating || previous.browsing))

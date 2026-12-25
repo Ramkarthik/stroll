@@ -1,10 +1,25 @@
 import { sections, type Product, type Section, type Feed } from "./layout.ts";
 import sample from "../catalog.json" with { type: "json" };
+import type { Guidance, Question } from "../../convex/lib/shopping.ts";
+
+import type { Campaign } from "./campaign.ts";
 
 export type Storefront = {
+  campaign?: Campaign;
   name: string;
   brand: string;
   cartEndpoint?: string;
+  askAdvisor?: (input: Question) => Promise<Guidance | null>;
+  voice?: {
+    transcribe: (input: {
+      audio: ArrayBuffer;
+      format: "webm" | "mp4" | "ogg";
+    }) => Promise<string | null>;
+    synthesize: (input: {
+      advisor: Question["advisor"];
+      text: string;
+    }) => Promise<ArrayBuffer | null>;
+  };
   products: Product[];
   fixtures: { name: Section; x: number; z: number }[];
   categories: Section[];
@@ -44,11 +59,20 @@ export function fromConvex(feed: Feed): Storefront {
             : item.category === "Skincare"
               ? "#eee1d6"
               : "#879a95",
-        price: Number(variant.price),
-        size: optionName(variant.title),
-        image: variant.image ?? item.image,
+        ...variantDetails(item, variant),
       };
     }),
+  };
+}
+export function variantDetails(
+  item: Pick<Product, "image">,
+  variant: NonNullable<Product["variants"]>[number],
+) {
+  return {
+    variantId: variant.id,
+    price: Number(variant.price),
+    size: optionName(variant.title),
+    image: variant.image ?? item.image,
   };
 }
 export function optionName(title: string) {
@@ -58,6 +82,8 @@ export function optionName(title: string) {
 }
 export function collection(store: Storefront, section?: Section) {
   if (!section) return store.products;
+  if (section === "Featured" && store.campaign)
+    return store.products.filter((p) => p.featured);
   if (section === "Featured")
     return store.products
       .filter(
@@ -67,4 +93,10 @@ export function collection(store: Storefront, section?: Section) {
       )
       .slice(0, 4);
   return store.products.filter((p) => p.category === section);
+}
+
+// Keep category search inclusive while placing campaign items only on the special table.
+export function displayStock(store: Storefront, section: Section) {
+  const items = collection(store, section);
+  return section === "Featured" ? items : items.filter((p) => !p.featured);
 }

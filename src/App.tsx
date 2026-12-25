@@ -1,5 +1,12 @@
-import { useQuery } from "convex/react";
+import { useAction, useQuery } from "convex/react";
 import { api } from "../convex/_generated/api";
+import CampaignStudio from "./CampaignStudio";
+import {
+  holiday,
+  campaignStore,
+  readCampaign,
+  osmosis,
+} from "./store/campaign";
 import { useCart } from "./useCart";
 import {
   Component,
@@ -41,11 +48,12 @@ import {
   X,
 } from "lucide-react";
 import Conversation from "./Conversation";
-import { advisors, type Advisor } from "./store/advisor";
+import { advisors, type Advisor, type Chat } from "./store/advisor";
 import {
   fromConvex,
   collection,
   optionName,
+  variantDetails,
   type Storefront,
 } from "./store/catalog";
 import { Cart } from "./Cart";
@@ -166,7 +174,7 @@ function Products({
 }) {
   const [search, setSearch] = useState("");
   const [choice, choose] = useState(initial?.id);
-  const [variantId, setVariantId] = useState<string>();
+  const [variantId, setVariantId] = useState(initial?.variantId);
   function select(p?: Product) {
     choose(p?.id);
     setVariantId(undefined);
@@ -177,14 +185,7 @@ function Products({
     item?.variants?.find((v) => v.available) ??
     item?.variants?.[0];
   const selected =
-    item && variant
-      ? {
-          ...item,
-          image: variant.image ?? item.image,
-          size: optionName(variant.title),
-          price: Number(variant.price),
-        }
-      : item;
+    item && variant ? { ...item, ...variantDetails(item, variant) } : item;
   const top = useRef<HTMLDivElement>(null);
   useEffect(() => {
     top.current?.closest("dialog, .fallback")?.scrollTo(0, 0);
@@ -243,9 +244,14 @@ function Products({
         {visit && (
           <button
             className="primary visit"
-            onClick={() => visit(selected.category as Section, selected)}
+            onClick={() =>
+              visit(
+                selected.featured ? "Featured" : (selected.category as Section),
+                selected,
+              )
+            }
           >
-            Walk to {selected.category}
+            Walk to {selected.featured ? "Featured" : selected.category}
             <ArrowUpRight />
           </button>
         )}
@@ -267,7 +273,9 @@ function Products({
         {[
           undefined,
           ...store.categories,
-          ...(category === "Featured" ? ["Featured" as const] : []),
+          ...(store.campaign || category === "Featured"
+            ? ["Featured" as const]
+            : []),
         ].map((s) => (
           <button
             key={s ?? "all"}
@@ -305,11 +313,12 @@ function Products({
 
 type StoreProps = { store: Storefront };
 function CatalogFallback({ store }: StoreProps) {
-  const cart = useCart();
+  const cart = useCart(store.campaign?.ids);
   const [review, setReview] = useState(false);
   const [category, setCategory] = useState<Section>();
   return (
-    <main className="fallback">
+    <main className="fallback" style={theme(store)}>
+      <Banner store={store} />
       <div className="content">
         <h1>
           <img src="/stroll.svg" alt="" />
@@ -341,7 +350,25 @@ function CatalogFallback({ store }: StoreProps) {
   );
 }
 
-export default class App extends Component<StoreProps> {
+export default function App({ store }: StoreProps) {
+  const params = new URLSearchParams(location.search);
+  const campaign = readCampaign(params);
+  const base = store.brand === "OSMOSIS" ? store : osmosis;
+  if (params.has("studio")) return <CampaignStudio store={base} />;
+  if (campaign) {
+    const shop = campaignStore(base, campaign);
+    if (!collection(shop, "Featured").length)
+      return (
+        <div className="loading">
+          This campaign is unavailable. <a href="/">Visit the store</a>
+        </div>
+      );
+    return <StoreBoundary store={shop} />;
+  }
+  return <StoreBoundary store={store} />;
+}
+
+class StoreBoundary extends Component<StoreProps> {
   state = { failed: false };
   static getDerivedStateFromError() {
     return { failed: true };
@@ -355,8 +382,31 @@ export default class App extends Component<StoreProps> {
   }
 }
 
+function theme(store: Storefront) {
+  return store.campaign
+    ? ({
+        "--wine": store.campaign.accent,
+        "--trim": store.campaign.trim,
+      } as React.CSSProperties)
+    : undefined;
+}
+function Banner({ store, open }: { store: Storefront; open?: () => void }) {
+  const campaign = store.campaign;
+  if (!campaign?.banner) return null;
+  return (
+    <button className="campaign-banner" onClick={open} disabled={!open}>
+      <img
+        alt=""
+        src={campaign.banner}
+        onError={(e) => (e.currentTarget.hidden = true)}
+      />
+      <span>{campaign.title}</span>
+    </button>
+  );
+}
+
 function Store({ store }: StoreProps) {
-  const cart = useCart();
+  const cart = useCart(store.campaign?.ids);
   const [view, setView] = useState<View>("third");
   const controls = useRef<Controls>(null);
   const labels = useRef<HTMLDivElement>(null);
@@ -370,14 +420,18 @@ function Store({ store }: StoreProps) {
     setPanel("products");
   }, []);
   const signs = useRef<HTMLDivElement>(null);
-  const [chat, setChat] = useState<{ name: Advisor; product?: Product }>();
+  const [chat, setChat] = useState<Chat>();
   const talk = useCallback(
     (name: Advisor, product?: Product) => setChat({ name, product }),
     [],
   );
   const ask = (product?: Product) =>
     talk(controls.current?.nearest() ?? "Aisha", product);
-  const speak = useCallback(() => controls.current?.speak(), []);
+  const speak = useCallback(
+    (product?: Product) =>
+      setChat((current) => current && { ...current, product }),
+    [],
+  );
   const close = () => {
     if (chat) setChat(undefined);
     else setPanel(undefined);
@@ -385,10 +439,10 @@ function Store({ store }: StoreProps) {
   const visit = (s: Section, product?: Product) => {
     setChat(undefined);
     setPanel(undefined);
-    controls.current?.visit(s, product);
+    controls.current?.visit(product?.featured ? "Featured" : s, product);
   };
   return (
-    <main className={view === "map" ? "map" : "immersive"}>
+    <main style={theme(store)} className={view === "map" ? "map" : "immersive"}>
       <Suspense fallback={<div className="loading">Opening {store.name}…</div>}>
         <World
           store={store}
@@ -398,7 +452,7 @@ function Store({ store }: StoreProps) {
           avatar={avatar}
           browse={browse}
           paused={!!panel || !!chat}
-          advisor={chat?.name}
+          chat={chat}
           signs={signs}
           talk={talk}
         />
@@ -440,9 +494,12 @@ function Store({ store }: StoreProps) {
           </h1>
           <span>
             <MapPin />
-            {store.name}
+            {store.campaign && !store.campaign.banner
+              ? store.campaign.title
+              : store.name}
           </span>
         </div>
+        <Banner store={store} open={() => browse("Featured")} />
         <div className="actions">
           <button
             className="surface contact"
@@ -565,7 +622,9 @@ function Store({ store }: StoreProps) {
           conversation={
             chat && (
               <Conversation
+                key={chat.name}
                 store={store}
+                cart={cart}
                 {...chat}
                 speak={speak}
                 close={close}
@@ -628,6 +687,23 @@ function Store({ store }: StoreProps) {
           )}
           {panel === "help" && (
             <div className="guide">
+              <h3>Collections</h3>
+              <p>
+                <a href={store.campaign ? "/" : "?campaign=" + holiday.slug}>
+                  {store.campaign
+                    ? "Return to the regular store"
+                    : holiday.title}
+                </a>
+              </p>
+              <p>
+                <a
+                  href={
+                    location.search ? location.search + "&studio" : "?studio"
+                  }
+                >
+                  Campaign studio
+                </a>
+              </p>
               <h3>Walk around</h3>
               <p>
                 Click or tap an open spot on the floor. You can also move with
@@ -650,7 +726,12 @@ function Store({ store }: StoreProps) {
               <h3>Meet the team</h3>
               <p>
                 Select a speech bubble or press E to talk to a beauty advisor.
-                You can also choose Ask help on a product. Replies are scripted.
+                You can also choose Ask help on a product.{" "}
+                {store.voice &&
+                  "Tap the mic to start and tap again to send, or hold while speaking and release to send. AssemblyAI transcribes your audio and voices a short reply. Typed messages stay silent. "}
+                {store.askAdvisor
+                  ? "AI replies use the store catalog. Avoid sharing personal details. "
+                  : "Replies are scripted. "}
                 {store.cartEndpoint
                   ? "Checkout opens the merchant’s Shopify cart."
                   : "Checkout is unavailable in this preview."}
@@ -665,7 +746,29 @@ function Store({ store }: StoreProps) {
 
 export function ConnectedStore() {
   const feed = useQuery(api.catalog.storefront);
-  const store = useMemo(() => feed && fromConvex(feed), [feed]);
+  const askAdvisor = useAction(api.advisor.ask);
+  const transcribe = useAction(api.voice.transcribe);
+  const synthesize = useAction(api.voice.synthesize);
+  const store = useMemo(
+    () =>
+      feed && {
+        ...fromConvex(feed),
+        askAdvisor,
+        voice: { transcribe, synthesize },
+      },
+    [feed, askAdvisor, transcribe, synthesize],
+  );
+  if (
+    !store &&
+    readCampaign(new URLSearchParams(location.search))?.slug === holiday.slug
+  )
+    return <App store={osmosis} />;
+  if (
+    store === null &&
+    (new URLSearchParams(location.search).has("studio") ||
+      readCampaign(new URLSearchParams(location.search)))
+  )
+    return <App store={osmosis} />;
   if (!store)
     return (
       <div className="loading">

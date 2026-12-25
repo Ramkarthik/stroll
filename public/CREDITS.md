@@ -7,3 +7,6 @@ The surface textures and exterior panorama are [White Marble](https://polyhaven.
 The skincare campaign image is [Mike Murray’s photograph on Pexels](https://www.pexels.com/photo/a-woman-with-a-skin-care-product-on-her-face-6925487/).
 
 The canopy and botanical models were created for this store in Blender. The shelving, product packaging, architectural details, lighting and simulated customers are assembled locally in Three.js.
+
+## Osmosis Beauty
+The banner and six kit photographs in `holiday/` are from the [2026 Holistic Holiday Collection](https://osmosisbeauty.com/collections/holistic-holiday-collection-2026). The product and variant IDs, USD prices and availability in `src/store/holiday.json` are a snapshot of the collection's Shopify products.json feed. Image rights remain with their owners.

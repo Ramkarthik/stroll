@@ -1,3 +1,5 @@
+import type { ProductInfo } from "./schema";
+
 export const domain = "osmosisbeauty.com";
 export const categories = ["Skincare", "Wellness", "Makeup"] as const;
 export type Category = (typeof categories)[number];
@@ -92,7 +94,41 @@ export function selectProducts(category: Category, products: ShopifyProduct[]) {
   });
 }
 
-export type Sample = ReturnType<typeof selectProducts>;
+export type Sample = (ReturnType<typeof selectProducts>[number] & {
+  info?: ProductInfo;
+})[];
+
+export function productUrl(handle: unknown) {
+  if (typeof handle !== "string" || !/^[a-z0-9-]+$/.test(handle))
+    throw Error("Invalid Shopify product handle");
+  return `https://${domain}/products/${handle}`;
+}
+
+// Source and image references stay in the importer and database.
+export function pageFacts(info?: ProductInfo) {
+  if (!info) return;
+  const { details, benefits, faqs, howToUse, results, ingredients } = info;
+  return { details, benefits, faqs, howToUse, results, ingredients };
+}
+
+// Keep question/answer pairs together and ignore changes to image URLs.
+export function searchable(
+  p: Pick<Sample[number], "title" | "description" | "category" | "info">,
+) {
+  const parts = [p.title, p.category, p.description.slice(0, 4000)];
+  const info = p.info;
+  if (info) {
+    if (info.details) parts.push("Product details: " + info.details);
+    if (info.benefits) parts.push("Benefits: " + info.benefits);
+    for (const pair of info.faqs)
+      parts.push(`Q: ${pair.question}\nA: ${pair.answer}`);
+    if (info.howToUse) parts.push("How to use: " + info.howToUse);
+    if (info.results) parts.push("Reported protocol: " + info.results);
+    if (info.ingredients) parts.push("Ingredients: " + info.ingredients);
+  }
+  return parts.join("\n");
+}
+
 export function checkSample(products: Sample) {
   for (const category of categories)
     if (products.filter((p) => p.category === category).length !== limit)

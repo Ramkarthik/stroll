@@ -1,6 +1,21 @@
 import { v } from "convex/values";
-import { internalMutation, query, type QueryCtx } from "./_generated/server";
-import { arrange, categories, checkSample, domain, perSide } from "./osmosis";
+import { internal } from "./_generated/api";
+import { invalidate } from "./ai";
+import {
+  env,
+  internalMutation,
+  query,
+  type QueryCtx,
+} from "./_generated/server";
+import {
+  arrange,
+  categories,
+  checkSample,
+  domain,
+  pageFacts,
+  perSide,
+  searchable,
+} from "./osmosis";
 import { sampleProduct } from "./schema";
 import type { Id } from "./_generated/dataModel";
 
@@ -83,7 +98,11 @@ export const publish = internalMutation({
         };
         const old = oldProducts.get(p.shopifyProductId);
         const productId = old?._id ?? (await ctx.db.insert("products", doc));
-        if (old) await ctx.db.replace("products", productId, doc);
+        if (old) {
+          if (searchable(old) !== searchable(doc))
+            await invalidate(ctx, productId);
+          await ctx.db.replace("products", productId, doc);
+        }
         oldProducts.delete(p.shopifyProductId);
         for (const { sourceUrl, ...variant } of variants) {
           const fields = {
@@ -120,8 +139,12 @@ export const publish = internalMutation({
       await ctx.db.delete("placements", p._id);
     for (const v of oldVariants.values())
       await ctx.db.delete("variants", v._id);
-    for (const p of oldProducts.values())
+    for (const p of oldProducts.values()) {
+      await invalidate(ctx, p._id);
       await ctx.db.delete("products", p._id);
+    }
+    if (env.OPENAI_API_KEY)
+      await ctx.scheduler.runAfter(0, internal.ai.indexProducts, {});
     await ctx.db.patch("stores", storeId, { lastSuccessfulSyncAt: Date.now() });
   },
 });
@@ -157,6 +180,7 @@ export const storefront = query({
           name: p.title,
           category: p.category,
           description: p.description,
+          info: pageFacts(p.info),
           image: urls.get(p.gallery[0].imageId) ?? null,
           side: place.side,
           column: place.startColumn,

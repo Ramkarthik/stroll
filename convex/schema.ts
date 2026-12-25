@@ -1,5 +1,5 @@
 import { defineSchema, defineTable } from "convex/server";
-import { v } from "convex/values";
+import { v, type Infer } from "convex/values";
 
 export const category = v.union(
   v.literal("Skincare"),
@@ -8,6 +8,10 @@ export const category = v.union(
 );
 const storeId = v.id("stores");
 const productId = v.id("products");
+// Existing requests without a service are text advisor calls.
+export const audioService = v.optional(
+  v.union(v.literal("transcribe"), v.literal("synthesize")),
+);
 export const imageFields = {
   sourceUrl: v.string(),
   width: v.number(),
@@ -19,11 +23,26 @@ export const variantFields = {
   amount: v.string(),
   availableForSale: v.boolean(),
 };
+const pageImage = v.object({ url: v.string(), alt: v.string() });
+const productInfo = v.object({
+  sourceUrl: v.string(),
+  details: v.optional(v.string()),
+  benefits: v.optional(v.string()),
+  faqs: v.array(v.object({ question: v.string(), answer: v.string() })),
+  howToUse: v.optional(v.string()),
+  results: v.optional(v.string()),
+  resultsImage: v.optional(pageImage),
+  ingredients: v.optional(v.string()),
+  ingredientsImage: v.optional(pageImage),
+});
+export type ProductInfo = Infer<typeof productInfo>;
+
 export const productFields = {
   shopifyProductId: v.string(),
   category,
   title: v.string(),
   description: v.string(),
+  info: v.optional(productInfo),
 };
 export const sampleProduct = v.object({
   ...productFields,
@@ -71,6 +90,26 @@ export default defineSchema({
   })
     .index("by_shopify", ["storeId", "shopifyVariantId"])
     .index("by_product", ["storeId", "productId"]),
+  productEmbeddings: defineTable({
+    storeId,
+    productId,
+    model: v.string(),
+    vector: v.array(v.float64()),
+  })
+    .index("by_product", ["productId"])
+    .vectorIndex("by_vector", {
+      vectorField: "vector",
+      dimensions: 512,
+      filterFields: ["storeId"],
+    }),
+  advisorUsage: defineTable({
+    storeId,
+    service: audioService,
+    minute: v.number(),
+    minuteCount: v.number(),
+    day: v.number(),
+    dayCount: v.number(),
+  }).index("by_store_service", ["storeId", "service"]),
   placements: defineTable({
     storeId,
     productId,
