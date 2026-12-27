@@ -3,14 +3,14 @@
 - **Project:** Stroll
 - **Event:** Build Break
 - **What it does:** Shoppers explore a 3D beauty store, ask advisors by text or voice to build a routine around a product, and open Shopify checkout from chat.
-- **Live app:** https://trystroll.pages.dev/
+- **Live app:** https://earnest-goose-601.convex.site/
 - **Repo:** https://github.com/Ramkarthik/stroll
-- **Frontend:** Other (Cloudflare Pages)
+- **Frontend:** Convex static hosting
 - **Convex deployment:** https://earnest-goose-601.convex.cloud
-- **Components:** none
+- **Components:** @convex-dev/static-hosting
 - **Partner stack:** convex, assemblyai, sentry
 - **Convex features:** schema, tables, indexes, queries, mutations, actions, file storage, realtime queries, scheduled functions, vector search
-- **Auth:** Other (shared preview access via a Cloudflare Pages Worker)
+- **Auth:** None (public storefront)
 - **AI models:** gpt-6-luna, text-embedding-3-small, universal-3-6-pro
 - **Started:** 2026-12-24T20:15:51Z
 - **Last updated:** 2026-12-27T11:07:23Z

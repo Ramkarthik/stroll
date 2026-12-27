@@ -9,9 +9,11 @@
     "build": "npm run typecheck && vite build",
     "lint": "npm run typecheck && eslint .  --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
     "preview": "vite preview",
-    "test": "node --experimental-strip-types --test tests/*.test.mjs"
+    "test": "node --experimental-strip-types --test tests/*.test.mjs",
+    "deploy": "convex deploy --yes --cmd-url-env-var-name VITE_CONVEX_URL --cmd \"npm run build\" && static-hosting upload --prod"
   },
   "dependencies": {
+    "@convex-dev/static-hosting": "^0.2.2",
     "@fontsource-variable/dm-sans": "^5.3.1",
     "@fontsource-variable/fraunces": "^5.3.2",
     "@react-three/fiber": "^9.8.2",

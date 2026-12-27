@@ -4,13 +4,13 @@
 
 Stroll lets brands open a walkable 3D store for a product launch, seasonal promotion, or featured collection. Shoppers can explore on their own, invite friends to browse alongside them, ask a store advisor for help, and check out on the brand’s ecommerce site.
 
-[**Watch the video demo**](https://drive.google.com/file/d/1w-BRBh5yOZenWvL6OsxUZVttTwgoCs2F/view?usp=sharing) · [Visit Stillweather](https://trystroll.pages.dev/) · [Browse a sample campaign](https://trystroll.pages.dev/?campaign=sheer-radiance-originals) · [Open Campaign Studio](https://trystroll.pages.dev/?studio)
+[**Watch the video demo**](https://drive.google.com/file/d/1w-BRBh5yOZenWvL6OsxUZVttTwgoCs2F/view?usp=sharing) · [Visit Stillweather](https://earnest-goose-601.convex.site/) · [Browse a sample campaign](https://earnest-goose-601.convex.site/?campaign=sheer-radiance-originals) · [Open Campaign Studio](https://earnest-goose-601.convex.site/?studio)
 
 ## Try the demo
 
 ### Shop with a friend
 
-1. Open [Stillweather](https://trystroll.pages.dev/) and walk over to the **Serums** display.
+1. Open [Stillweather](https://earnest-goose-601.convex.site/) and walk over to the **Serums** display.
 2. Choose **Invite**, enter a display name, pick an avatar, and select **Copy invite link**. Copying the link starts the shared visit.
 3. Send the link to a friend or open it in a second browser window. Choose a different name and select **Join shared visit**.
 4. Open **Daybreak Vitamin C Serum**. Your friend will see a card showing what you’re viewing. They can select the card to open the same product and, where available, the same variant.
@@ -33,7 +33,7 @@ Add the missing routine items to your cart, or select **Checkout** in the conver
 
 ### Create a campaign
 
-[Campaign Studio](https://trystroll.pages.dev/?studio) uses the Little Interlude catalog. Give the campaign a name, choose the store and trim colors, and pick **1–10 products** for the Featured table. You can also supply a wide banner image in a 19∶6 aspect ratio using a site-relative path or Shopify CDN URL.
+[Campaign Studio](https://earnest-goose-601.convex.site/?studio) uses the Little Interlude catalog. Give the campaign a name, choose the store and trim colors, and pick **1–10 products** for the Featured table. You can also supply a wide banner image in a 19∶6 aspect ratio using a site-relative path or Shopify CDN URL.
 
 Select **Open campaign** and share the resulting URL. It carries the assortment and design settings, so different campaigns can run alongside the regular store. Use **Invite** inside a campaign when you want shoppers to join the same live visit.
 
@@ -163,11 +163,11 @@ These maintenance scripts overwrite tracked files. Review the diff and run the t
 
 ### Deploy
 
-The [GitHub Actions workflow](.github/workflows/pages.yml) runs on pushes to `main` and supports manual runs on that branch. It installs dependencies, runs the tests, builds the site with the production Convex URL, deploys Convex functions, and publishes `dist/` to Cloudflare Pages.
+The [GitHub Actions workflow](.github/workflows/convex.yml) runs on pushes to `main` and supports manual runs on that branch. It installs dependencies, runs the tests, then calls `npm run deploy`. The same command publishes to the selected project's **production** deployment from an authenticated local CLI.
 
-For a separate deployment, update the Cloudflare account ID and Pages project name in the workflow. Set the GitHub Actions secrets `CONVEX_DEPLOY_KEY` and `CLOUDFLARE_API_TOKEN`. The optional repository variable `VITE_SENTRY_DSN` enables Sentry at build time. Configure provider keys separately on the production Convex deployment.
+The deployment builds Vite with the production Convex URL, deploys the backend, then uploads `dist/` through [Convex Static Hosting](https://github.com/convex/static-hosting). The component serves the storefront at `/` on the deployment’s `.convex.site` host. The app reserves `/api` for its own HTTP routes. The store is public and asks search engines to skip indexing it.
 
-The [Pages worker](public/_worker.js) serves the store publicly and sets `X-Robots-Tag: noindex, nofollow`. Anyone with the URL can access it.
+For a separate deployment, configure the GitHub Actions secret `CONVEX_DEPLOY_KEY` for that production deployment. The optional repository variable `VITE_SENTRY_DSN` enables Sentry at build time. Configure provider keys separately on the production Convex deployment.
 
 ## Troubleshooting
 
