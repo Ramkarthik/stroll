@@ -896,33 +896,118 @@ input {
 .product {
   min-width: 0;
 }
-.cart-line {
+.cart-review {
+  font-variant-numeric: tabular-nums;
+}
+.cart-meta,
+.cart-subtotal {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 14px 0;
+  justify-content: space-between;
+  gap: 12px;
+}
+.cart-meta {
+  margin-top: -12px;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+  color: #776765;
+}
+.cart-meta a {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-height: 44px;
+  color: var(--wine);
+  font-weight: 600;
+  text-decoration: none;
+}
+.cart-meta a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.cart-meta svg,
+.cart-quantity svg {
+  width: 16px;
+  height: 16px;
+}
+.cart-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 18px 0;
   border-bottom: 1px solid var(--line);
 }
 .cart-line img {
-  width: 60px;
-  height: 60px;
+  width: clamp(60px, 18vw, 80px);
+  aspect-ratio: 1;
   object-fit: contain;
-  border-radius: 10px;
+  background: white;
+  border-radius: 12px;
 }
-.cart-line div {
+.cart-description {
   flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.cart-line strong {
+  font-weight: 600;
 }
 .cart-line p {
   font-size: 13px;
-  margin: 4px 0;
+  margin: 3px 0 8px;
 }
-.cart-line button {
-  background: #f7f0ea;
-  width: 30px;
-  height: 30px;
+.cart-quantity {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  font-size: 14px;
+  font-weight: 600;
 }
-.cart-line svg {
-  width: 15px;
+.cart-quantity button {
+  width: 38px;
+  height: 38px;
+  color: var(--wine);
+}
+.cart-quantity button:hover,
+.cart-back:hover {
+  background: #f4eee9;
+}
+.cart-summary {
+  padding: 20px 0;
+}
+.cart-subtotal {
+  font-size: 17px;
+  font-weight: 600;
+}
+.cart-subtotal strong {
+  font-size: 22px;
+  letter-spacing: -0.03em;
+  color: var(--wine);
+}
+.cart-summary p {
+  font-size: 14px;
+  margin: 5px 0 0;
+}
+.cart-review > button {
+  width: 100%;
+  min-height: 48px;
+  font-size: 15px;
+}
+.cart-back {
+  margin-top: 10px;
+  border: 1px solid color-mix(in srgb, var(--wine) 30%, transparent);
+  color: var(--wine);
+}
+.cart-empty {
+  text-align: center;
+  padding: 28px 0 8px;
+  color: var(--wine);
+}
+.cart-empty svg {
+  width: 32px;
+  height: 32px;
 }
 button:disabled {
   opacity: 0.55;
