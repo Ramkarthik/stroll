@@ -1,5 +1,6 @@
 import * as T from "three";
 
+import { christmas, firPlanter } from "./christmas";
 import { Model, wood, brass, glow, panel, texture } from "./model";
 import { depth, entrance, trees, width } from "./layout";
 
@@ -191,7 +192,10 @@ export function architecture(plant: T.Group, brand: string) {
   const doors = [slidingDoor(-1, brand), slidingDoor(1, brand)];
   shell.add(...doors);
   const greenery = new T.Group();
-  trees.forEach(({ x, z }, i) => {
+  greenery.add(christmas());
+  trees.forEach((planter, i) => {
+    if (planter === firPlanter) return;
+    const { x, z } = planter;
     const leaves = plant.clone();
     leaves.traverse((o) => {
       if (o instanceof T.Mesh) {
