@@ -27,6 +27,9 @@ export function useCart(ids?: string[], endpoint?: string) {
     update(productId: string, variantId: string, delta: number) {
       save(changeQuantity(lines, productId, variantId, delta));
     },
+    addItems(items: CartLine[]) {
+      save([...lines, ...items]);
+    },
     clear: () => save([]),
     count: lines.reduce((total, item) => total + item.quantity, 0),
   };

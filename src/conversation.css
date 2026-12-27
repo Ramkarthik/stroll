@@ -362,6 +362,55 @@ dialog.chat-dialog::backdrop {
   font-weight: 600;
   font-size: 13px;
 }
+.chat-product.purchasable {
+  flex-wrap: wrap;
+}
+.chat-actions {
+  display: flex;
+  gap: 8px;
+  flex-basis: 100%;
+  align-items: center;
+}
+.routine .chat-actions {
+  margin: 12px 12px 2px;
+}
+.chat-actions > * {
+  flex: 1;
+  justify-content: center;
+}
+.chat-actions:has(.chat-checkout) .chat-add {
+  background: transparent;
+  color: var(--wine);
+  border: 1px solid currentColor;
+  white-space: normal;
+  padding: 7px;
+}
+.chat-actions:has(.chat-checkout) .chat-add:hover {
+  background: #f5e4df;
+}
+.chat-checkout {
+  display: flex;
+  align-items: center;
+  background: var(--wine);
+  color: white;
+  border-radius: 999px;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 14px;
+  min-height: 42px;
+}
+.chat-checkout:hover {
+  background: #5c2236;
+}
+.routine-add {
+  min-height: 42px;
+  justify-content: center;
+}
+.conversation .routine-add:disabled {
+  background: #f5f1ed;
+  color: var(--wine);
+  opacity: 1;
+}
 .routine ol {
   padding: 0 12px;
   margin: 0;

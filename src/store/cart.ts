@@ -23,6 +23,31 @@ export function changeQuantity(
   ];
 }
 
+// Only add missing variants. A shopper may have already picked a quantity
+// or added a product shared by two routines.
+export function routineAdditions(
+  lines: CartLine[],
+  steps: { productId: string; variantId?: string }[],
+): CartLine[] | undefined {
+  const pending: CartLine[] = [];
+  for (const { productId, variantId } of steps) {
+    if (!variantId) return;
+    if (
+      lines.some(
+        (l) =>
+          l.shopifyProductId === productId && l.shopifyVariantId === variantId,
+      )
+    )
+      continue;
+    pending.push({
+      shopifyProductId: productId,
+      shopifyVariantId: variantId,
+      quantity: 1,
+    });
+  }
+  return pending;
+}
+
 export function readCart(raw: string | null): CartLine[] {
   const parsed: unknown = JSON.parse(raw ?? "[]");
   if (!Array.isArray(parsed)) return [];
@@ -60,23 +85,47 @@ export function reviewCart(store: Storefront, lines: CartLine[]) {
         Number.isSafeInteger(line.quantity) &&
         line.quantity > 0,
     );
-  const cartUrl =
+  const checkoutUrl =
     valid && shopify
       ? new URL(
           "/cart/" +
-            lines.map((l) => l.shopifyVariantId + ":" + l.quantity).join(",") +
-            "?storefront=true",
+            lines.map((l) => l.shopifyVariantId + ":" + l.quantity).join(","),
           store.cartEndpoint,
         ).href
       : undefined;
   return {
     items,
     valid,
-    cartUrl,
+    checkoutUrl,
+    cartUrl: checkoutUrl && checkoutUrl + "?storefront=true",
     total: items.reduce(
       (total, { variant, line }) =>
         total + Number(variant?.price ?? 0) * line.quantity,
       0,
     ),
   };
+}
+
+// Chat checkout is scoped to the displayed selection. Keep unrelated lines
+// in the saved cart and use one unit for items not yet added.
+export function chatCheckout(
+  store: Storefront,
+  lines: CartLine[],
+  selection: { productId: string; variantId?: string }[],
+) {
+  if (store.checkout !== "shopify") return;
+  const selected = selection.map(
+    ({ productId, variantId }) =>
+      lines.find(
+        (line) =>
+          line.shopifyProductId === productId &&
+          line.shopifyVariantId === variantId,
+      ) ?? {
+        shopifyProductId: productId,
+        shopifyVariantId: variantId ?? "",
+        quantity: 1,
+      },
+  );
+  const { checkoutUrl, total } = reviewCart(store, selected);
+  return checkoutUrl ? { url: checkoutUrl, total } : undefined;
 }

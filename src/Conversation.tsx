@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowUp,
+  Check,
   Footprints,
   MessageCircle,
   Mic,
@@ -26,6 +27,7 @@ import { conflict, routineTotal } from "./store/routines";
 import type { Product, Section } from "./store/layout";
 import { variantDetails, type Storefront } from "./store/catalog";
 import type { useCart } from "./useCart";
+import { chatCheckout, routineAdditions } from "./store/cart";
 import { useVoice } from "./useVoice";
 import "./conversation.css";
 
@@ -57,11 +59,16 @@ function ChatProduct({
         line.shopifyProductId === item.id &&
         line.shopifyVariantId === variant?.id,
     )?.quantity ?? 0;
+  const checkout =
+    !step &&
+    chatCheckout(store, cart.lines, [
+      { productId: item.id, variantId: variant?.id },
+    ]);
   const update = (delta: number) =>
     variant && cart.update(item.id, variant.id, delta);
   return (
     <div
-      className="chat-product"
+      className={checkout ? "chat-product purchasable" : "chat-product"}
       role="group"
       aria-label={item.name + " " + size}
     >
@@ -73,36 +80,43 @@ function ChatProduct({
         {store.currencySymbol ?? "$"}
         {price}
       </div>
-      {store.cartEndpoint &&
-        variant &&
-        (quantity ? (
-          <div className="chat-quantity">
+      {store.cartEndpoint && variant && (
+        <div className={checkout ? "chat-actions" : undefined}>
+          {quantity ? (
+            <div className="chat-quantity">
+              <button
+                aria-label={"Remove one " + item.name}
+                onClick={() => update(-1)}
+              >
+                <Minus />
+              </button>
+              <span>
+                {quantity}
+                {!step && " in cart"}
+              </span>
+              <button
+                aria-label={"Add one " + item.name}
+                onClick={() => update(1)}
+              >
+                <Plus />
+              </button>
+            </div>
+          ) : (
             <button
-              aria-label={"Remove one " + item.name}
-              onClick={() => update(-1)}
-            >
-              <Minus />
-            </button>
-            <span>
-              {quantity}
-              {!step && " in cart"}
-            </span>
-            <button
-              aria-label={"Add one " + item.name}
+              className="chat-add"
+              aria-label={step ? "Add " + item.name + " to cart" : undefined}
               onClick={() => update(1)}
             >
-              <Plus />
+              <ShoppingBag /> {step ? "Add" : "Add to cart"}
             </button>
-          </div>
-        ) : (
-          <button
-            className="chat-add"
-            aria-label={step ? "Add " + item.name + " to cart" : undefined}
-            onClick={() => update(1)}
-          >
-            <ShoppingBag /> {step ? "Add" : "Add to cart"}
-          </button>
-        ))}
+          )}
+          {checkout && (
+            <a className="chat-checkout" href={checkout.url} rel="noreferrer">
+              Buy
+            </a>
+          )}
+        </div>
+      )}
     </div>
   );
 }
@@ -112,7 +126,11 @@ function Routine({
   cart,
   steps,
 }: Pick<Props, "store" | "cart"> & { steps: Step[] }) {
-  const current = resolveSteps(store, stepRefs(steps));
+  const refs = stepRefs(steps);
+  const current = resolveSteps(store, refs);
+  const additions = current && routineAdditions(cart.lines, refs);
+  const complete = additions?.length === 0;
+  const checkout = current && chatCheckout(store, cart.lines, refs);
   return (
     <section className="routine" aria-label="Your routine">
       <div className="routine-title">
@@ -121,10 +139,37 @@ function Routine({
         {current && (
           <span>
             {store.currencySymbol ?? "$"}
-            {routineTotal(current)} total
+            {checkout?.total ?? routineTotal(current)} total
           </span>
         )}
       </div>
+      {store.cartEndpoint && (
+        <div className="chat-actions">
+          <button
+            type="button"
+            className="chat-add routine-add"
+            aria-live="polite"
+            disabled={!additions?.length}
+            onClick={() => additions?.length && cart.addItems(additions)}
+          >
+            {complete ? <Check /> : <ShoppingBag />}
+            {!additions
+              ? "Some items unavailable"
+              : complete
+                ? "All items in cart"
+                : additions.length === steps.length
+                  ? "Add all to cart"
+                  : additions.length === 1
+                    ? "Add last item to cart"
+                    : `Add ${additions.length} remaining items`}
+          </button>
+          {checkout && (
+            <a className="chat-checkout" href={checkout.url} rel="noreferrer">
+              Checkout
+            </a>
+          )}
+        </div>
+      )}
       <ol>
         {steps.map(({ role, product }, index) => (
           <li key={role}>
