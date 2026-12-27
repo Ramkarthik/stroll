@@ -21,6 +21,6 @@ const looks: Record<Avatar, [Look, Look]> = {
 export function shopperLook(avatar: Avatar, slot: number) {
   return {
     model: looks[avatar][slot % 2],
-    tint: [undefined, "#58c8ff", "#ff895e"][Math.floor(slot / 2)],
+    tint: ["#f3dac0", "#879b93", "#bc886c"][slot % 3],
   };
 }

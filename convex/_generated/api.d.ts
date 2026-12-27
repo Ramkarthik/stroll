@@ -13,6 +13,7 @@ import type * as ai from "../ai.js";
 import type * as catalog from "../catalog.js";
 import type * as importer from "../importer.js";
 import type * as lib_shopping from "../lib/shopping.js";
+import type * as lib_stillweather from "../lib/stillweather.js";
 import type * as models from "../models.js";
 import type * as shop from "../shop.js";
 import type * as visits from "../visits.js";
@@ -30,6 +31,7 @@ declare const fullApi: ApiFromModules<{
   catalog: typeof catalog;
   importer: typeof importer;
   "lib/shopping": typeof lib_shopping;
+  "lib/stillweather": typeof lib_stillweather;
   models: typeof models;
   shop: typeof shop;
   visits: typeof visits;

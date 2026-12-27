@@ -313,7 +313,7 @@ function suggest(
     : options;
   if (product && !matches.includes(product))
     return {
-      text: `${product.name} costs $${product.price}, which is outside that budget. Could I help you find another option?`,
+      text: `${product.name} costs ${store.currencySymbol ?? "$"}${product.price}, which is outside that budget. Could I help you find another option?`,
       choices: ["Help me choose", "Find a product"],
     };
   const favorite = product?.id ?? scent ?? (section && picks[section]);
@@ -351,7 +351,8 @@ function catalogReply(
   const categories = store.categories;
   const query = normalize(input);
   const product = matchProduct(query, store.products);
-  const matched = matchCategory(query);
+  const matched =
+    categories.find((s) => query === normalize(s)) ?? matchCategory(query);
   const category =
     matched && categories.includes(matched) ? matched : undefined;
   const current = product ?? (!category ? previous.product : undefined);
@@ -449,10 +450,20 @@ function catalogReply(
   }
   if (category && !product && (locating || previous.browsing))
     return browse(category, store);
+  if (current?.info) {
+    const faq = current.info.faqs.find(
+      (pair) => normalize(pair.question) === query,
+    );
+    if (faq) return about(current, faq.answer);
+    if (/\bingredients?\b/.test(query) && current.info.ingredients)
+      return about(current, current.info.ingredients);
+    if (/\b(use|apply)\b/.test(query) && current.info.howToUse)
+      return about(current, current.info.howToUse);
+  }
   if (current && /\b(cost|price|how much|size|how big)\b/.test(query)) {
     return about(
       current,
-      `${current.name} is $${current.price} for ${current.size}.`,
+      `${current.name} is ${store.currencySymbol ?? "$"}${current.price} for ${current.size}.`,
       [details, alternative, "Find a product"],
     );
   }

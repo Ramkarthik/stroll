@@ -14,22 +14,36 @@ import { lightbox } from "./architecture";
 import {
   Model,
   brass,
-  glow,
   panel,
   shade,
   shadow,
   texture,
   marble,
+  honedStone,
+  header,
   wood,
   lacquer,
-  surfaceMap,
   type Finish,
 } from "./model";
 
 const ivory: Finish = ["#fff9f4", marble],
-  clay: Finish = ["#642a38", lacquer],
-  ash: Finish = ["#fff3ed", wood],
+  teak: Finish = ["#b4b1ad", wood],
   rose = "#da9e91";
+const riserOcclusion = new T.MeshBasicMaterial({
+  transparent: true,
+  depthWrite: false,
+  opacity: 0.58,
+  map: texture(512, 128, (c) => {
+    c.shadowColor = "#241609";
+    c.fillStyle = "#241609";
+    for (const blur of [12, 4]) {
+      c.shadowBlur = blur;
+      c.beginPath();
+      c.roundRect(21, 23, 470, 82, 32);
+      c.fill();
+    }
+  }),
+});
 const contact = new T.MeshBasicMaterial({
   map: shade,
   depthWrite: false,
@@ -63,6 +77,16 @@ function tag(p: Product, price = false) {
   }
   return tags.get(key)!;
 }
+// Fixed wall washers share one irradiance map across the three header panels.
+header.lightMap = texture(128, 128, (c) => {
+  const pool = c.createRadialGradient(64, 54, 1, 64, 54, 73);
+  pool.addColorStop(0, "#ffe4ba");
+  pool.addColorStop(0.58, "#946338");
+  pool.addColorStop(1, "#000");
+  c.fillStyle = pool;
+  c.fillRect(0, 0, 128, 128);
+});
+header.lightMapIntensity = 6;
 const half = Math.PI / 2;
 const demoBays: { name: Section; x: number; left: boolean }[] = [
   { name: "Makeup", x: -3.37, left: true },
@@ -103,6 +127,7 @@ export function packageModel(
   s: number,
   boxed = false,
 ) {
+  s *= 0.79;
   const c: Finish = [p.color, lacquer];
   const footprint =
     (p.shape === "jar" ? 0.248 : p.shape === "lip" ? 0.124 : 0.21) * s;
@@ -196,36 +221,29 @@ function bay(
   x: number,
   w: number,
   name: Section,
-  arch: boolean,
   products: Product[],
   testers: Tester[],
 ) {
-  if (arch) {
-    for (const [i, col] of [brass, glow, "#edbfab"].entries()) {
-      m.slab(
-        col,
-        x,
-        1.59,
-        0.16 + i * 0.036,
-        w - i * 0.095,
-        0.12,
-        3.58 - i * 0.095,
-        (w - 0.1 - i * 0.095) / 2,
-        true,
-      );
-    }
-  } else {
-    m.box(ash, x, 1.63, 0.15, w, 3.01, 0.24);
-    m.box("#f4cdb0", x, 1.62, 0.29, w - 0.12, 2.9, 0.07);
-    for (const side of [-1, 1])
-      m.box(ash, x + side * (w / 2 - 0.035), 1.64, 0.38, 0.07, 2.98, 0.48);
-    m.box(ash, x, 3.11, 0.39, w, 0.09, 0.56);
-  }
+  m.box(teak, x, 1.84, 0.25, w, 3.66, 0.22);
+  for (const side of [-1, 1])
+    m.box(teak, x + side * (w / 2 - 0.05), 1.84, 0.54, 0.1, 3.65, 0.48);
+  for (let leaf = -1; leaf <= 1; leaf++)
+    m.box(
+      leaf === 0 ? ["#b4b1ad", header] : teak,
+      x + (leaf * (w - 0.2)) / 3,
+      3.25,
+      0.54,
+      (w - 0.2) / 3 - 0.004,
+      0.81,
+      0.48,
+    );
+  m.box(brass, x, 2.856, 0.786, w - 0.2, 0.018, 0.018);
+  m.box("#392419", x, 0.394, 0.698, w - 0.11, 0.655, 0.018);
   const shelfWidth = w - 0.21;
-  m.box(ash, x, 0.39, 0.38, w - 0.08, 0.75, 0.64);
+  m.box(teak, x, 0.39, 0.38, w - 0.08, 0.75, 0.61);
   for (let i = 0; i < 4; i++) {
     m.box(
-      ash,
+      teak,
       x + ((i - 1.5) * (w - 0.08)) / 4,
       0.42,
       0.71,
@@ -243,32 +261,39 @@ function bay(
       0.035,
     );
   }
-  // Three portrait photos per rail, with the full frame and label selectable.
-  for (let row = 0; row < 3; row++) {
-    const y = 0.79 + row * 0.68;
-    const span = shelfWidth - (row === 2 && arch ? 0.24 : 0);
-    lightbox(m, x, y + 0.32, 0.36, span - 0.025, 0.61);
-    m.box(ivory, x, y, 0.48, span, 0.067, 0.52);
-    m.box(brass, x, y - 0.009, 0.75, span, 0.028, 0.014);
+  // Group bottles by product so the entire facing is selectable.
+  for (let row = 0; row < 5; row++) {
+    const y = 0.78 + row * 0.414;
+    const span = shelfWidth;
+    lightbox(m, x, y + 0.207, 0.37, span, 0.414);
+    m.box(row === 0 ? ivory : teak, x, y, 0.56, span, 0.043, 0.43);
     const columns = Math.min(3, products.length);
     const spacing = span / columns;
     for (let i = 0; i < columns; i++) {
       const p = products[(row * columns + i) % products.length];
       const center = x + (i - (columns - 1) / 2) * spacing;
-      m.box(brass, center, y + 0.327, 0.54, 0.48, 0.59, 0.046);
-      m.decal(photoCard(p), center, y + 0.327, 0.565, 0.46, 0.57);
-      m.decal(tag(p, true), center, y, 0.765, 0.47, 0.124);
+      for (let k = -1; k <= 1; k++)
+        packageModel(
+          m,
+          p,
+          center + k * 0.149,
+          y + 0.023,
+          0.59,
+          k === 0 ? 1.05 : 0.94,
+          k === -1 && (row + i) % 3 === 0,
+        );
+      m.decal(tag(p, true), center, y, 0.779, 0.176, 0.046);
       testers.push({
         section: p.category as Section,
         product: p,
         box: new T.Box3().setFromCenterAndSize(
-          new T.Vector3(center, y + 0.28, 0.64),
-          new T.Vector3(spacing - 0.015, 0.68, 0.27),
+          new T.Vector3(center, y + 0.18, 0.59),
+          new T.Vector3(spacing - 0.015, 0.409, 0.42),
         ),
       });
     }
   }
-  lettering(m.group, name.toUpperCase(), x, 2.9, 0.374, 1.84, 0.25, "#613b2d");
+  lettering(m.group, name.toUpperCase(), x, 3.11, 0.79, 1.31, 0.16, "#f3d5a2");
 }
 function wall(
   left: boolean,
@@ -279,30 +304,24 @@ function wall(
   const testers: Tester[] = [];
   const m = new Model();
   const w = left ? depth : width;
-  m.box("#f3deca", 0, 1.84, 0, w, 3.68, 0.32);
-  m.box("#c28f74", 0, 0.095, 0.19, w, 0.19, 0.11);
-  m.box("#e5bfa7", 0, 3.63, 0.07, w + 0.08, 0.13, 0.55);
-  m.box(brass, 0, 3.55, 0.24, w, 0.034, 0.13);
-  m.box(glow, 0, 3.51, 0.245, w, 0.046, 0.115);
+  m.box(teak, 0, 1.84, 0, w, 3.68, 0.32);
+  m.box(brass, 0, 0.08, 0.19, w, 0.16, 0.11);
   for (const b of bays.filter((b) => b.left === left))
     bay(
       m,
       b.x,
       left ? 2.99 : 2.65,
       b.name,
-      left,
       displayStock(store, b.name),
       testers,
     );
   if (!left) {
-    // A lightbox between the wall displays and a ribbed plaster feature behind the till.
-    m.box(brass, -4.02, 1.82, 0.2, 2.2, 3.19, 0.16);
-    m.box(glow, -4.02, 1.82, 0.292, 2.12, 3.11, 0.04);
-    const ad = new T.TextureLoader().load("/beauty.jpg");
-    ad.colorSpace = T.SRGBColorSpace;
-    panel(m.group, ad, -4.02, 1.82, 0.316, 2.01, 3.015);
+    // A recessed botanical niche separates the shelf banks.
+    m.box("#192714", -4.02, 1.86, 0.22, 2.19, 3.6, 0.12);
+    m.slab(ivory, -4.02, 0.235, 0.51, 2.13, 0.46, 0.59, 0.14);
+    m.slab("#493427", -4.02, 0.47, 0.51, 2, 0.02, 0.49, 0.13);
     m.box(
-      store.campaign?.accent ?? "#612139",
+      store.campaign?.accent ?? "#153b31",
       5.74,
       1.8,
       0.185,
@@ -312,7 +331,7 @@ function wall(
     );
     for (let i = 0; i < 62; i++) {
       const x = 2.83 + i * 0.096;
-      if (x < 3.59 || x > 7.67) m.cyl(ash, x, 1.8, 0.21, 0.044, 3.41);
+      if (x < 3.59 || x > 7.67) m.cyl(teak, x, 1.8, 0.21, 0.044, 3.41);
     }
     const campaign = store.campaign;
     if (campaign?.banner) {
@@ -332,14 +351,8 @@ function wall(
       );
       lettering(m.group, store.brand, 5.63, 1.53, 0.27, 1.66, 0.27, "#fff9e8");
     } else {
-      lettering(m.group, store.brand, 5.63, 2.35, 0.259, 3.91, 0.67, "#fff9e8");
-      lettering(m.group, "BEAUTY", 5.63, 1.87, 0.253, 1.44, 0.22, "#fff9e8");
-    }
-    for (const x of [3.64, 7.89]) {
-      m.cyl(brass, x, 3.44, 1.22, 0.024, 2.1, 1, 0, half);
-      m.cyl(brass, x, 3.13, 2.24, 0.019, 0.66);
-      m.cyl(brass, x, 2.864, 2.24, 0.083, 0.13);
-      m.oval(glow, x, 2.64, 2.24, 0.46, 0.46, 0.46);
+      lettering(m.group, store.brand, 5.63, 2.97, 0.259, 3.26, 0.49, "#edca92");
+      lettering(m.group, "BEAUTY", 5.63, 2.56, 0.253, 1.44, 0.22, "#edca92");
     }
   }
   const group = m.finish();
@@ -357,55 +370,65 @@ function wall(
   return group;
 }
 
-function floor() {
+function floor(fixtures: Storefront["fixtures"]) {
   const m = new Model();
   m.box("#ad7f69", 0, -0.235, 0, width - 0.15, 0.21, depth - 0.15);
   m.box("#e2c8b2", 0, -0.105, 0, width + 0.28, 0.21, depth + 0.28);
   m.box(brass, 0, -0.18, 0, width + 0.293, 0.02, depth + 0.29);
-  const map = texture(2048, 1280, (ctx) => {
-    // Honed stone tiles with subtle tonal variation and contact shading.
-    let seed = 1;
-    function rand() {
-      seed = (seed * 16807) % 2147483647;
-      return seed / 2147483647;
-    }
-    ctx.fillStyle = "#452b21";
-    ctx.fillRect(0, 0, 2048, 1280);
-    for (let i = 0; i < 16; i++)
-      for (let j = 0; j < 10; j++) {
-        ctx.fillStyle = "hsl(31,46%," + (85 + rand() * 4) + "%)";
-        ctx.fillRect(i * 128, j * 128, 126.25, 126.25);
-      }
-    for (let i = 0; i < 120000; i++) {
-      ctx.fillStyle = rand() > 0.5 ? "#ffffff21" : "#a16b4310";
-      ctx.fillRect(rand() * 2048, rand() * 1280, rand() * 6, rand() * 3);
-    }
-    ctx.fillStyle = "#60341780";
-    ctx.shadowColor = "#331b0ddf";
-    for (const blur of [120, 38]) {
+  // Bake floor occlusion separately from the tiled PBR maps.
+  const ao = texture(1024, 640, (ctx) => {
+    ctx.fillStyle = "white";
+    ctx.fillRect(0, 0, 1024, 640);
+    ctx.scale(1024 / (width + 0.27), 640 / (depth + 0.27));
+    ctx.translate((width + 0.27) / 2, (depth + 0.27) / 2);
+    ctx.fillStyle = "#101010";
+    ctx.shadowColor = "#000000ee";
+    for (const blur of [54, 16, 5]) {
       ctx.shadowBlur = blur;
-      ctx.fillRect(-60, 0, 106, 1280);
-      ctx.fillRect(0, -62, 2048, 96);
-      for (const s of [...sections, checkout]) {
-        const w = s === checkout ? 452 : 361;
-        ctx.fillRect(
-          (s.x / width + 0.5) * 2048 - w / 2,
-          (s.z / depth + 0.5) * 1280 - 49,
-          w,
-          98,
-        );
+      ctx.fillRect(-9, -6, 1, 12);
+      ctx.fillRect(-9, -6, 11.6, 1.28);
+      for (const s of [...fixtures, checkout]) {
+        const w = s === checkout ? 3.95 : 2.98;
+        ctx.beginPath();
+        ctx.roundRect(s.x - w / 2, s.z - 0.48, w, 0.96, 0.22);
+        ctx.fill();
       }
     }
   });
+  ao.colorSpace = T.NoColorSpace;
+  // Diffuse sky through the right-hand glazing. Project the fixed obstructions
+  // into a blurred mask, keeping moving cast shadows in the directional pass.
+  const sky = texture(1024, 640, (ctx) => {
+    const light = ctx.createLinearGradient(0, 0, 1024, 0);
+    light.addColorStop(0, "#171719");
+    light.addColorStop(0.38, "#959698");
+    light.addColorStop(1, "#f8fbff");
+    ctx.fillStyle = light;
+    ctx.fillRect(0, 0, 1024, 640);
+    ctx.filter = "blur(17px)";
+    ctx.scale(1024 / (width + 0.27), 640 / (depth + 0.27));
+    ctx.translate((width + 0.27) / 2, (depth + 0.27) / 2);
+    ctx.fillStyle = "#080808ed";
+    for (const s of [...fixtures, checkout]) {
+      const w = s === checkout ? 4 : 3;
+      ctx.beginPath();
+      ctx.roundRect(s.x - w / 2 - 1.42, s.z - 1.06, w + 1.5, 1.73, 0.52);
+      ctx.fill();
+    }
+    ctx.fillRect(-9, -6, 1.26, 12);
+    ctx.fillRect(-9, -6, 11.6, 1.32);
+  });
+  const stone = honedStone();
+  stone.lightMap = sky;
+  stone.lightMapIntensity = 4.4;
+  stone.aoMap = ao;
+  stone.color.set("#fffdf9");
+  for (const map of [stone.map, stone.normalMap, stone.roughnessMap]) {
+    map!.repeat.set((width + 0.27) / 3.6, (depth + 0.27) / 3.6);
+  }
   const tiles = new T.Mesh(
     new T.PlaneGeometry(width + 0.27, depth + 0.27),
-    new T.MeshStandardMaterial({
-      map: surfaceMap("marble", 4),
-      aoMap: map,
-      aoMapIntensity: 0.74,
-      roughness: 0.37,
-      color: "#ebdfcf",
-    }),
+    stone,
   );
   tiles.rotation.x = -half;
   tiles.position.y = 0.003;
@@ -434,25 +457,6 @@ export function productPhoto(url: string) {
   }
   return pending;
 }
-const cards = new Map<string, T.Material>();
-function photoCard(product: Product) {
-  if (!product.image) return tag(product);
-  const saved = cards.get(product.image);
-  if (saved) return saved;
-  const material = new T.MeshBasicMaterial({
-    color: 0xffffff,
-    map: (tag(product) as T.MeshStandardMaterial).map,
-  });
-  productPhoto(product.image)
-    .then((map) => {
-      material.map = map;
-      material.needsUpdate = true;
-    })
-    .catch(() => photos.delete(product.image!));
-  cards.set(product.image, material);
-  return material;
-}
-
 function island(
   m: Model,
   s: Storefront["fixtures"][number],
@@ -482,101 +486,64 @@ function island(
   const { x, z, name } = s;
   const special = name === "Featured" ? campaign : undefined;
 
+  const finish: Finish = ["#66707a", wood];
+  const mark = texture(768, 128, (ctx) => {
+    ctx.fillStyle = "#fff4db";
+    ctx.font = "53px Georgia";
+    ctx.textAlign = "center";
+    ctx.fillText(special?.title ?? name.toUpperCase(), 384, 83, 740);
+  });
+  m.box(special?.accent ?? "#625345", x, 1.613, z, 0.65, 0.108, 0.026, true);
+  m.cyl(brass, x, 1.38, z, 0.009, 0.34);
   for (const side of [-1, 1]) {
-    const mark = texture(1024, 188, (c) => {
-      c.fillStyle = "#fff5db";
-      c.font = "94px Georgia";
-      c.textAlign = "center";
-      c.letterSpacing = "10px";
-      if (special) {
-        c.letterSpacing = "6px";
-        c.font = "42px Georgia";
-        c.fillText("✦   FEATURED   ✦", 512, 54, 930);
-        c.letterSpacing = "1px";
-        c.font = "72px Georgia";
-        c.fillText(special.title, 512, 145, 970);
-      } else c.fillText(name.toUpperCase(), 517, 123, 960);
-    });
-    const plate = panel(m.group, mark, x, 0.58, z + side * 0.594, 1.95, 0.36);
-    if (side < 0) plate.rotation.y = Math.PI;
-    const end = panel(m.group, mark, x + side * 1.598, 0.57, z, 0.83, 0.175);
-    end.rotation.y = side * half;
+    const sign = panel(m.group, mark, x, 1.613, z + side * 0.014, 0.63, 0.105);
+    if (side < 0) sign.rotation.y = Math.PI;
   }
-  const pink = name === "Makeup" || name === "Haircare";
-  const finish: Finish = special
-    ? [special.accent, lacquer]
-    : pink
-      ? clay
-      : ash;
   shadow(m.group, x, z, 5.2, 2.49, 0.81);
-  m.slab(brass, x, 0.093, z, 3.01, 0.18, 1, 0.22);
-  m.slab(finish, x, 0.536, z, 3.13, 0.79, 1.11, 0.23);
+  m.slab(["#927968", wood], x, 0.068, z, 3.03, 0.13, 1.02, 0.32);
+  m.slab(finish, x, 0.544, z, 3.13, 0.87, 1.11, 0.33);
+  // Half-round reeds follow the continuous perimeter, including corner returns.
   for (const side of [-1, 1]) {
-    for (let i = -19; i <= 19; i++)
-      m.cyl(finish, x + i * 0.068, 0.534, z + side * 0.553, 0.028, 0.78);
+    for (let i = -22; i <= 22; i++)
+      m.cyl(teak, x + i * 0.055, 0.54, z + side * 0.553, 0.025, 0.85);
     for (let i = -4; i <= 4; i++)
-      m.cyl(finish, x + side * 1.561, 0.534, z + i * 0.07, 0.028, 0.78);
+      m.cyl(teak, x + side * 1.563, 0.54, z + i * 0.05, 0.025, 0.85);
+    for (const end of [-1, 1]) {
+      for (let i = 0; i < 10; i++) {
+        const angle = 0.074 + i * 0.158;
+        m.cyl(
+          teak,
+          x + side * (1.235 + 0.328 * Math.cos(angle)),
+          0.54,
+          z + end * (0.225 + 0.328 * Math.sin(angle)),
+          0.025,
+          0.85,
+        );
+      }
+    }
   }
-  m.slab(brass, x, 0.91, z, 3.19, 0.042, 1.17, 0.22);
-  m.slab(ivory, x, 0.986, z, 3.28, 0.12, 1.27, 0.24);
-  m.slab(ivory, x, 1.125, z, 2.85, 0.157, 0.53, 0.12);
+  m.slab(brass, x, 0.974, z, 3.19, 0.024, 1.17, 0.36);
+  m.slab(ivory, x, 1.016, z, 3.28, 0.06, 1.27, 0.4);
+  m.decal(riserOcclusion, x, 1.0465, z, 3.05, 0.76, 0, -half);
+  m.slab(teak, x, 1.112, z, 2.8, 0.13, 0.49, 0.195);
+  m.slab(ivory, x, 1.19, z, 2.85, 0.027, 0.53, 0.21);
   if (!products.length) return;
   if (products[0].column !== undefined) {
-    const featured = name === "Featured";
     const perSide = Math.ceil(products.length / 2);
     for (const p of products) {
       const side = p.side === "front" ? 1 : -1;
       const px = x + columnOffset(p.column);
       const face = side === 1 ? 0 : Math.PI;
-      const w = featured
-        ? Math.min(0.72, 2.56 / perSide)
-        : p.facings === 2
-          ? 0.31
-          : 0.47;
-      const h = w * 1.24;
-      const bottom = 1.21;
+      const w = Math.min(0.48, 2.65 / perSide);
       const trim = special?.trim ?? brass;
-      m.box(
-        trim,
-        px,
-        bottom + h / 2,
-        z + side * 0.024,
-        w + 0.022,
-        h + 0.022,
-        0.046,
-      );
-      m.decal(photoCard(p), px, bottom + h / 2, z + side * 0.049, w, h, face);
-      const labelWidth = featured ? Math.min(0.98, 2.65 / perSide) : w;
-      const labelHeight = featured ? 0.208 : 0.126;
-      const labelY = 1.055 + labelHeight / 2;
-      m.box(
-        trim,
-        px,
-        labelY,
-        z + side * 0.48,
-        labelWidth + 0.014,
-        labelHeight + 0.014,
-        0.042,
-      );
-      m.decal(
-        tag(p, true),
-        px,
-        labelY,
-        z + side * 0.503,
-        labelWidth,
-        labelHeight,
-        face,
-      );
-      tester(
-        p,
-        px,
-        1.05,
-        z + side * 0.39,
-        labelHeight + 0.014,
-        labelWidth + 0.014,
-        0.26,
-      );
-      tester(p, px, bottom, z + side * 0.08, h + 0.022, w + 0.022, 0.16);
+      packageModel(m, p, px, 1.047, z + side * 0.39, 1.02);
+      packageModel(m, p, px, 1.205, z + side * 0.137, 1.08);
+      if (p.facings !== 2 && w >= 0.4)
+        packageModel(m, p, px + 0.169, 1.205, z + side * 0.137, 0.91, true);
+      m.box(trim, px, 1.079, z + side * 0.554, 0.254, 0.066, 0.026);
+      m.decal(tag(p, true), px, 1.079, z + side * 0.569, 0.245, 0.059, face);
+      tester(p, px, 1.046, z + side * 0.43, 0.32, w, 0.33);
+      tester(p, px, 1.204, z + side * 0.135, 0.36, w, 0.26);
     }
     return;
   }
@@ -585,8 +552,7 @@ function island(
     for (const side of [-1, 1]) {
       const p = products[side > 0 ? i : 3 - i];
       tester(p, px, 1.05, z + side * 0.41, p.shape === "jar" ? 0.14 : 0.29);
-      for (let j = -1; j <= 1; j++)
-        packageModel(m, p, px + 0.185 * j, 1.051, z + side * 0.41, 1.04);
+      packageModel(m, p, px, 1.047, z + side * 0.41, 1.04);
       m.decal(
         tag(p, true),
         px,
@@ -604,15 +570,15 @@ function island(
       m.cyl("#d3d8df", px, 1.66, z + 0.033, 0.214, 0.02, 1, 0, half);
     } else {
       tester(products[i], px, 1.21, z, 0.33);
-      for (let j = -1; j <= 1; j++)
+      for (const j of [-0.5, 0.5])
         packageModel(
           m,
           products[i],
           px + j * 0.197,
-          1.21,
+          1.204,
           z,
           1.24,
-          j !== 0 && name !== "Fragrance",
+          j < 0 && name !== "Fragrance",
         );
     }
   }
@@ -628,9 +594,9 @@ function plant(m: Model, x: number, z: number, s: number) {
 function till(m: Model, brand: string) {
   const { x, z } = checkout;
   m.slab(brass, x, 0.07, z, 3.99, 0.14, 0.94, 0.17);
-  m.slab(ash, x, 0.56, z, 4.08, 0.91, 1, 0.18);
+  m.slab(teak, x, 0.56, z, 4.08, 0.91, 1, 0.18);
   for (let i = -26; i <= 26; i++)
-    m.cyl(ash, x + i * 0.07, 0.55, z + 0.499, 0.028, 0.89);
+    m.cyl(teak, x + i * 0.07, 0.55, z + 0.499, 0.028, 0.89);
   m.slab(brass, x, 1.018, z, 4.16, 0.033, 1.074, 0.18);
   m.slab(ivory, x, 1.09, z, 4.21, 0.12, 1.12, 0.18);
   for (const dx of [-1.19, 0.47]) {
@@ -690,11 +656,11 @@ function lounge(m: Model) {
     z = 2.75;
   shadow(m.group, x, z, 5.36, 2.25);
   m.slab(brass, x, 0.135, z, 3.03, 0.23, 0.87, 0.38);
-  m.slab("#ca8177", x, 0.31, z, 3.34, 0.23, 1.07, 0.49);
-  m.slab("#e59d94", x, 0.483, z, 3.35, 0.179, 1.08, 0.49);
+  m.slab("#976748", x, 0.31, z, 3.34, 0.23, 1.07, 0.49);
+  m.slab("#deb48c", x, 0.483, z, 3.35, 0.179, 1.08, 0.49);
   for (let i = -1; i <= 1; i++)
     m.box(
-      i === 0 ? "#f6ccae" : "#bb685f",
+      i === 0 ? "#f6ccae" : "#c39771",
       x + i * 0.99,
       0.726,
       z + 0.374,
@@ -707,7 +673,7 @@ function lounge(m: Model) {
     );
   shadow(m.group, 6.45, 1.28, 2.04, 1.93);
   m.cyl(brass, 6.45, 0.31, 1.28, 0.28, 0.587, 0.63);
-  m.cyl(ivory, 6.45, 0.644, 1.28, 0.568, 0.084);
+  m.cyl(teak, 6.45, 0.644, 1.28, 0.568, 0.084);
   m.box("#a9525d", 6.52, 0.721, 1.38, 0.46, 0.056, 0.32, false, 0.23);
   m.box("#fbdfb8", 6.5, 0.766, 1.38, 0.423, 0.038, 0.31, false, -0.09);
   m.cyl(rose, 6.25, 0.824, 1.12, 0.115, 0.277, 0.79);
@@ -780,7 +746,7 @@ export function interior(store: Storefront) {
   );
   return {
     testers,
-    floor: floor(),
+    floor: floor(store.fixtures),
     fixtures: m.finish(),
     bays,
     left: wall(true, store, bays, testers),

@@ -13,7 +13,7 @@ import {
   GLTFLoader,
   type GLTF,
 } from "three/examples/jsm/loaders/GLTFLoader.js";
-import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { HDRLoader } from "three/examples/jsm/loaders/HDRLoader.js";
 import { advisors, type Advisor, type Chat } from "./advisor";
 import { ConversationView, nearest, positionSigns } from "./conversationView";
 import { start as spawn } from "./arrival";
@@ -70,11 +70,12 @@ interface Props {
   talk: (name: Advisor) => void;
   signs: RefObject<HTMLDivElement | null>;
 }
-const startAngle = 0.82;
+const startAngle = 0.235;
 const mapAngle = 0.54;
+const environmentUrl = "/finishes/studio.hdr";
+useLoader.preload(HDRLoader, environmentUrl);
 const files = [
   ...peopleFiles.map((name) => "/people/" + name + ".glb"),
-  "/finishes/canopy.glb",
   "/finishes/botanicals.glb",
 ];
 const clamp = T.MathUtils.clamp;
@@ -94,11 +95,7 @@ const pointer = new T.Vector2(),
 const target = new T.Vector3();
 
 function createWorld(assets: GLTF[], store: Storefront) {
-  const room = architecture(
-    assets[peopleFiles.length].scene,
-    assets[peopleFiles.length + 1].scene,
-    store.brand,
-  );
+  const room = architecture(assets[peopleFiles.length].scene, store.brand);
   const shop = interior(store),
     people = crowd(assets);
   const group = new T.Group();
@@ -528,11 +525,11 @@ function update(
     const eye = world.eye;
     const first = view === "first";
     eye.aspect = size.width / size.height;
-    eye.fov = (portrait ? 82 : mobile ? 70 : 62) / (first ? world.scale : 1);
+    eye.fov = (portrait ? 82 : mobile ? 70 : 59) / (first ? world.scale : 1);
     // Camera boom retracts at walls. Transition into the shopper's eye
     // position when there isn't enough space behind the shoulders.
     const shared = friendPositions.length > 0 && !first;
-    const shoulder = shared ? 0 : mobile ? 0.24 : 0.54;
+    const shoulder = shared ? 0 : mobile ? 0.24 : 0.62;
     const radius = (shared ? 3.45 : 2.12) / world.scale;
     const bx = radius * sin + shoulder * cos,
       bz = radius * cos - shoulder * sin;
@@ -563,7 +560,7 @@ function update(
     hero.group.visible = visible;
     eye.position.set(
       pos.x + pull * bx,
-      1.605 + pull * (0.29 + radius * Math.sin(world.pitch) * 0.66),
+      1.605 + pull * (0.095 + radius * Math.sin(world.pitch) * 0.66),
       pos.z + pull * bz,
     );
     eye.rotation.set(
@@ -686,20 +683,16 @@ function positionLabels(
 function installEnvironment(
   gl: T.WebGLRenderer,
   scene: T.Scene,
-  world: Simulation,
+  hdr: T.Texture,
 ) {
   const generator = new T.PMREMGenerator(gl);
-  const studio = new RoomEnvironment();
-  const env = generator.fromScene(studio, 0.025);
+  const env = generator.fromEquirectangular(hdr);
   scene.environment = env.texture;
-  scene.environmentIntensity = 0.345;
-  studio.dispose();
+  scene.environmentIntensity = 0.42;
   generator.dispose();
   return () => {
     scene.environment = null;
     env.dispose();
-    world.conversation.leave();
-    world.room.reflection.dispose();
   };
 }
 
@@ -723,13 +716,20 @@ function Scene({
 }: Props) {
   const { gl, scene } = useThree();
   const assets = useLoader(GLTFLoader, files);
+  const hdr = useLoader(HDRLoader, environmentUrl);
   const world = useMemo(() => createWorld(assets, store), [assets, store]);
   const slot = friends[0]?.selfSlot ?? 0;
   const hero = useMemo(
     () => player(assets, avatar, slot),
     [avatar, assets, slot],
   );
-  useEffect(() => installEnvironment(gl, scene, world), [scene, gl, world]);
+  useEffect(() => installEnvironment(gl, scene, hdr), [scene, gl, hdr]);
+  useEffect(
+    () => () => {
+      world.conversation.leave();
+    },
+    [world],
+  );
 
   const visitorRef = useRef(
     new Map<string, { avatar: Avatar; person: Shopper }>(),
@@ -826,11 +826,11 @@ function Scene({
   }, 1);
   return (
     <>
-      <hemisphereLight args={["#fff8ed", "#f3d9d0", 0.86]} />
+      <hemisphereLight args={["#fff7ee", "#e8d8cd", 0.32]} />
       <directionalLight
-        position={[10, 8, 7]}
-        intensity={1.65}
-        color="#fff9f0"
+        position={[11, 3.8, 4.5]}
+        intensity={2.7}
+        color="#f5f8ff"
         castShadow
         shadow-mapSize={[2048, 2048]}
         shadow-camera-left={-12}
@@ -839,28 +839,28 @@ function Scene({
         shadow-camera-bottom={-11}
         shadow-normalBias={0.016}
         shadow-bias={-0.00018}
-        shadow-radius={6}
+        shadow-radius={7}
       />
       <directionalLight
         position={[-5, 7, -4]}
-        intensity={0.28}
+        intensity={0.14}
         color="#fff4f1"
       />
       <pointLight
         position={[0.5, 2.62, 2.3]}
-        intensity={1.95}
+        intensity={2.4}
         distance={6}
         color="#ffe2bb"
       />
       <pointLight
         position={[5.15, 2.87, -2.2]}
-        intensity={3.8}
+        intensity={4.5}
         distance={6}
         color="#ffd8b0"
       />
       <pointLight
         position={[-4.9, 2.69, -0.3]}
-        intensity={4.9}
+        intensity={4.6}
         distance={7}
         color="#ffe8ce"
       />
@@ -884,7 +884,7 @@ export default function World(props: Props) {
       className="store-canvas"
       flat
       onCreated={({ gl }) => {
-        gl.toneMapping = T.NeutralToneMapping;
+        gl.toneMapping = T.ACESFilmicToneMapping;
         gl.toneMappingExposure = 1.03;
       }}
       shadows={{ type: T.PCFShadowMap }}

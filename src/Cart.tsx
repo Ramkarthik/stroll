@@ -14,7 +14,8 @@ export function Cart({
   back: () => void;
 }) {
   const [completed, setCompleted] = useState(false);
-  const { items, valid, total } = reviewCart(store, cart.lines);
+  const { items, valid, total, cartUrl } = reviewCart(store, cart.lines);
+  const shopify = store.checkout === "shopify";
   return (
     <>
       {!items.length && (
@@ -33,7 +34,10 @@ export function Cart({
               <strong>{name}</strong>
               <p>
                 {variant?.available
-                  ? optionName(variant.title) + " · $" + variant.price
+                  ? optionName(variant.title) +
+                    " · " +
+                    (store.currencySymbol ?? "$") +
+                    variant.price
                   : "Unavailable"}
               </p>
             </div>
@@ -62,18 +66,30 @@ export function Cart({
         <>
           <p>
             {valid
-              ? `Total $${total.toFixed(2)} · Demo only. No payment or order will be made.`
+              ? `Subtotal ${store.currencySymbol ?? "$"}${total.toFixed(2)}`
               : "Remove unavailable items to continue."}
           </p>
+          {valid && (
+            <p>
+              {shopify
+                ? "Review current prices and availability on Shopify before checkout."
+                : "Demo only. No payment or order will be made."}
+            </p>
+          )}
           <button
             className="primary visit"
             disabled={!valid}
             onClick={() => {
+              if (cartUrl) {
+                window.location.assign(cartUrl);
+                return;
+              }
               cart.clear();
               setCompleted(true);
             }}
           >
-            <ShoppingBag /> Demo checkout
+            <ShoppingBag />{" "}
+            {shopify ? "Continue to Shopify cart" : "Demo checkout"}
           </button>
           <a href={store.cartEndpoint} target="_blank" rel="noreferrer">
             Visit {store.name}

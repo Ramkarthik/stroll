@@ -74,7 +74,8 @@ export default function CampaignStudio({ store }: { store: Storefront }) {
               <span>
                 {p.name}
                 <small>
-                  {p.category} · ${p.price}
+                  {p.category} · {store.currencySymbol ?? "$"}
+                  {p.price}
                 </small>
               </span>
             </label>

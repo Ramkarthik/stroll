@@ -11,7 +11,9 @@ export type Storefront = {
   sharedVisits?: boolean;
   name: string;
   brand: string;
+  currencySymbol?: string;
   cartEndpoint?: string;
+  checkout?: "shopify";
   askAdvisor?: (input: Question) => Promise<Guidance | null>;
   voice?: {
     transcribe: (input: {

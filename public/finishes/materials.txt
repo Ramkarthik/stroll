@@ -1,0 +1,9 @@
+CC0 1.0 | https://creativecommons.org/publicdomain/zero/1.0/
+teak_*     Poly Haven, Jenelle van Heerden, https://polyhaven.com/a/teak_veneer
+ivory_*    Poly Haven, https://polyhaven.com/a/marble_01
+studio.hdr Poly Haven, https://polyhaven.com/a/brown_photostudio_02
+limestone_* ambientCG, https://ambientcg.com/view?id=Tiles139
+
+Base color is sRGB. Normal (OpenGL) and roughness are linear.
+Teak and limestone downloaded at 2K, re-encoded with 1K detail maps.
+Marble and HDRI downloaded at 1K.

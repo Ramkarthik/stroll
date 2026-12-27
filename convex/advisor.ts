@@ -1,3 +1,4 @@
+import { stillweatherCatalog, stillweatherDomain } from "./lib/stillweather";
 import { v } from "convex/values";
 import {
   action,
@@ -26,14 +27,24 @@ import {
 
 // Guest access shares a spend ceiling. Only counters persist.
 export const reserve = internalMutation({
-  args: { service: audioService },
-  handler: async (ctx, { service }) => {
+  args: { service: audioService, store: v.optional(v.literal("stillweather")) },
+  handler: async (ctx, { service, store: catalog }) => {
+    const shopDomain = catalog ? stillweatherDomain : domain;
     const store = await ctx.db
       .query("stores")
-      .withIndex("by_domain", (q) => q.eq("shopDomain", domain))
+      .withIndex("by_domain", (q) => q.eq("shopDomain", shopDomain))
       .unique();
-    if (!store?.lastSuccessfulSyncAt) return null;
-    const storeId = store._id;
+    // The bundled catalog has no sync job. Allocate its own usage counters on first use.
+    if (!catalog && !store?.lastSuccessfulSyncAt) return null;
+    const storeId =
+      store?._id ??
+      (await ctx.db.insert("stores", {
+        shopDomain,
+        name: "Stillweather",
+        cartEndpoint: "https://" + shopDomain + "/",
+        sections: ["Skincare"],
+        templateKey: "stillweather",
+      }));
     const old = await ctx.db
       .query("advisorUsage")
       .withIndex("by_store_service", (q) =>
@@ -91,6 +102,7 @@ export const products = internalQuery({
 
 export const ask = action({
   args: {
+    store: v.optional(v.literal("stillweather")),
     question: v.string(),
     voice: v.optional(v.boolean()),
     featuredIds: v.optional(v.array(v.string())),
@@ -118,25 +130,31 @@ export const ask = action({
     if (!env.OPENAI_API_KEY) return null;
     const storeId: Id<"stores"> | null = await ctx.runMutation(
       internal.advisor.reserve,
-      {},
+      { store: input.store },
     );
     if (!storeId) return null;
     const started = Date.now();
     let stage = "embedding";
     try {
-      const [vector] = await embed([searchText(input)]);
-      stage = "search";
-      // Rank the full catalog so an exact name, budget, or selected product survives filtering.
-      const hits = await ctx.vectorSearch("productEmbeddings", "by_vector", {
-        vector,
-        limit: 30,
-        filter: (q) => q.eq("storeId", storeId),
-      });
-      if (!hits.length) return null;
-      const ranked: CatalogItem[] = await ctx.runQuery(
-        internal.advisor.products,
-        { storeId, matches: hits.map((h) => h._id) },
-      );
+      let ranked: CatalogItem[];
+      if (input.store) {
+        ranked = stillweatherCatalog;
+      } else {
+        const [vector] = await embed([searchText(input)]);
+        stage = "search";
+        // Rank the full catalog so an exact name, budget, or selected product survives filtering.
+        const hits = await ctx.vectorSearch("productEmbeddings", "by_vector", {
+          vector,
+          limit: 30,
+          filter: (q) => q.eq("storeId", storeId),
+        });
+        if (!hits.length) return null;
+        ranked = await ctx.runQuery(internal.advisor.products, {
+          storeId,
+          matches: hits.map((h) => h._id),
+        });
+      }
+      const system = instructions(input.store);
       const options = candidates(input, ranked);
       if (!options.length)
         return {
@@ -150,11 +168,11 @@ export const ask = action({
           stage = "generation";
           const raw = await generate(
             reason
-              ? instructions +
+              ? system +
                   "\nThe last answer failed validation (" +
                   reason +
                   "). Use only numbered options and variants. Omit prices."
-              : instructions,
+              : system,
             context,
             input.voice,
           );

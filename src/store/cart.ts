@@ -49,17 +49,30 @@ export function reviewCart(store: Storefront, lines: CartLine[]) {
     );
     return { product, variant, line };
   });
+  const shopify = store.checkout === "shopify";
   const valid =
+    (!shopify || Boolean(store.cartEndpoint)) &&
     items.length > 0 &&
     items.every(
       ({ variant, line }) =>
         variant?.available &&
+        (!shopify || /^[1-9]\d*$/.test(variant.id)) &&
         Number.isSafeInteger(line.quantity) &&
         line.quantity > 0,
     );
+  const cartUrl =
+    valid && shopify
+      ? new URL(
+          "/cart/" +
+            lines.map((l) => l.shopifyVariantId + ":" + l.quantity).join(",") +
+            "?storefront=true",
+          store.cartEndpoint,
+        ).href
+      : undefined;
   return {
     items,
     valid,
+    cartUrl,
     total: items.reduce(
       (total, { variant, line }) =>
         total + Number(variant?.price ?? 0) * line.quantity,

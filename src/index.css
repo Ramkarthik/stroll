@@ -5,7 +5,7 @@
     15px "DM Sans Variable",
     sans-serif;
   color: #392a2b;
-  --wine: #782f47;
+  --wine: #073e32;
   --line: #e8ded7;
   --serif: "Fraunces Variable", Georgia, serif;
   --paper: #fffdf9;
@@ -145,7 +145,7 @@ h1 img {
   background: var(--wine);
 }
 .primary:hover {
-  background: #602036;
+  background: color-mix(in srgb, var(--wine), black 20%);
 }
 .icon {
   width: 46px;
@@ -755,6 +755,7 @@ input {
   padding: 4px 20px 4px 12px;
 }
 .immersive h1 {
+  color: #201e24;
   font-size: 29px;
 }
 .immersive h1 img {
@@ -791,7 +792,7 @@ input {
   padding: 0 15px;
 }
 .immersive .tips {
-  background: #30201ece;
+  background: #201d1de8;
   color: #fff9f2;
   backdrop-filter: blur(12px);
 }

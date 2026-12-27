@@ -34,15 +34,17 @@ async function request<T>(
 
 export const transcribe = action({
   args: {
+    store: v.optional(v.literal("stillweather")),
     audio: v.bytes(),
     format: v.union(v.literal("webm"), v.literal("ogg"), v.literal("mp4")),
   },
-  handler: async (ctx, { audio, format }): Promise<string | null> => {
+  handler: async (ctx, { audio, format, store }): Promise<string | null> => {
     if (
       !env.ASSEMBLYAI_API_KEY ||
       !audio.byteLength ||
       audio.byteLength > 512_000 ||
       !(await ctx.runMutation(internal.advisor.reserve, {
+        store,
         service: "transcribe",
       }))
     )
@@ -68,15 +70,20 @@ export const transcribe = action({
 
 export const synthesize = action({
   args: {
+    store: v.optional(v.literal("stillweather")),
     advisor: v.union(v.literal("Aisha"), v.literal("Kenji")),
     text: v.string(),
   },
-  handler: async (ctx, { advisor, text }): Promise<ArrayBuffer | null> => {
+  handler: async (
+    ctx,
+    { advisor, text, store },
+  ): Promise<ArrayBuffer | null> => {
     if (
       !env.ASSEMBLYAI_API_KEY ||
       !text.trim() ||
       text.length > 140 ||
       !(await ctx.runMutation(internal.advisor.reserve, {
+        store,
         service: "synthesize",
       }))
     )

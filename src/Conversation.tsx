@@ -74,7 +74,9 @@ function ChatProduct({
       <div className="chat-product-info">
         {step && <span className="step-label">{step}</span>}
         <strong>{item.name}</strong>
-        {size !== "Standard" && size + " · "}${price}
+        {size !== "Standard" && size + " · "}
+        {store.currencySymbol ?? "$"}
+        {price}
       </div>
       {store.cartEndpoint &&
         variant &&
@@ -121,7 +123,12 @@ function Routine({
       <div className="routine-title">
         <ListOrdered />
         <h3>Your routine</h3>
-        {current && <span>${routineTotal(current)} total</span>}
+        {current && (
+          <span>
+            {store.currencySymbol ?? "$"}
+            {routineTotal(current)} total
+          </span>
+        )}
       </div>
       <ol>
         {steps.map(({ role, product }, index) => (
@@ -301,7 +308,8 @@ export default function Conversation({
                   <span>
                     {reply.product && !store.cartEndpoint && (
                       <strong>
-                        {reply.product.name} · ${reply.product.price}
+                        {reply.product.name} · {store.currencySymbol ?? "$"}
+                        {reply.product.price}
                       </strong>
                     )}
                     Walk to {reply.section}

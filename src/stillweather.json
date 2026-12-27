@@ -1,0 +1,622 @@
+[
+  {
+    "id": "15558339363120",
+    "name": "Blue Mile Fluid Sunscreen",
+    "category": "Sun Care",
+    "description": "A shake-to-mix sunscreen concept with a runny, milk-like texture. The flat flask slips into the small pocket of a work bag.",
+    "image": "https://cdn.shopify.com/s/files/1/0869/6935/2496/files/stillweather-blue-mile.jpg?v=1798267981",
+    "info": {
+      "details": "50 mL · Day · Fluid · Fictional sunscreen. No SPF or UV protection has been verified. For actual sun protection, follow the label of a tested sunscreen.",
+      "howToUse": "In the demo, shake the closed flask and dispense into the palm. Spread evenly after moisturizer.",
+      "ingredients": "Water, zinc oxide, isododecane, dimethicone, glycerin, silica, tocopherol.",
+      "faqs": [
+        {
+          "question": "Is it water resistant?",
+          "answer": "There is no water-resistance testing or claim."
+        },
+        {
+          "question": "How is it different from High Noon?",
+          "answer": "Blue Mile pours, while High Noon holds its shape on a fingertip."
+        }
+      ]
+    },
+    "variants": [
+      {
+        "id": "69208752881968",
+        "title": "50 mL",
+        "price": "36.00",
+        "available": true,
+        "image": "https://cdn.shopify.com/s/files/1/0869/6935/2496/files/stillweather-blue-mile.jpg?v=1798267981"
+      }
+    ]
+  },
+  {
+    "id": "15558339723568",
+    "name": "Cloudburst Hydrating Face Mist",
+    "category": "Serums",
+    "description": "A fine mist for the moment between towel and face cream. The spray leaves an even veil of droplets for anyone who likes applying lotion to damp skin.",
+    "image": "https://cdn.shopify.com/s/files/1/0869/6935/2496/files/stillweather-cloudburst.jpg?v=1798267982",
+    "info": {
+      "details": "100 mL · Dehydrated · Mist · Fictional product for store testing. Consult a clinician about allergies or skin concerns.",
+      "howToUse": "Mist into clean palms, press onto the face and follow with moisturizer while skin is damp.",
+      "ingredients": "Water, glycerin, betaine, panthenol, sodium PCA, citric acid, sodium benzoate, potassium sorbate.",
+      "faqs": [
+        {
+          "question": "Can I skip this step?",
+          "answer": "Yes. If your skin is already damp after washing, go straight to lotion."
+        },
+        {
+          "question": "Is it a makeup setting spray?",
+          "answer": "It adds moisture and has no claim to extend makeup wear."
+        }
+      ]
+    },
+    "variants": [
+      {
+        "id": "69208753406256",
+        "title": "100 mL",
+        "price": "20.00",
+        "available": true,
+        "image": "https://cdn.shopify.com/s/files/1/0869/6935/2496/files/stillweather-cloudburst.jpg?v=1798267982"
+      }
+    ]
+  },
+  {
+    "id": "15558338511152",
+    "name": "Cool Rinse Gel Cleanser",
+    "category": "Cleanse",
+    "description": "A clear gel for the sink after a sweaty commute. A little water loosens the gel into a quick, fine lather that rinses clean.",
+    "image": "https://cdn.shopify.com/s/files/1/0869/6935/2496/files/stillweather-cool-rinse.jpg?v=1798267982",
+    "info": {
+      "details": "120 mL · Combination · Gel · Fictional product for store testing. Consult a clinician about allergies or skin concerns.",
+      "howToUse": "Foam a pea-sized amount between wet palms. Glide over damp skin, then rinse.",
+      "ingredients": "Water, cocamidopropyl betaine, decyl glucoside, glycerin, betaine, cucumber fruit extract, citric acid, sodium benzoate.",
+      "faqs": [
+        {
+          "question": "Does it feel minty?",
+          "answer": "The name refers to the watery texture. The concept contains no menthol."
+        },
+        {
+          "question": "Can I use it in the morning?",
+          "answer": "Yes, especially if you like a freshly washed finish before sunscreen."
+        }
+      ]
+    },
+    "variants": [
+      {
+        "id": "69208734400816",
+        "title": "120 mL",
+        "price": "22.00",
+        "available": true,
+        "image": "https://cdn.shopify.com/s/files/1/0869/6935/2496/files/stillweather-cool-rinse.jpg?v=1798267982"
+      }
+    ]
+  },
+  {
+    "id": "15558338806064",
+    "name": "Daybreak Vitamin C Serum",
+    "category": "Serums",
+    "description": "A thin, satin-finish serum for the space between washing your face and putting on makeup. A vitamin C derivative sits in a light glycerin base.",
+    "image": "https://cdn.shopify.com/s/files/1/0869/6935/2496/files/stillweather-daybreak.jpg?v=1798267982",
+    "info": {
+      "details": "30 mL · Radiance · Satin · Fictional product for store testing. Consult a clinician about allergies or skin concerns.",
+      "howToUse": "Smooth two drops onto clean skin in the morning. Follow with moisturizer and your regular sunscreen.",
+      "ingredients": "Water, propanediol, glycerin, ascorbyl glucoside, panthenol, sodium citrate, xanthan gum, phenoxyethanol.",
+      "faqs": [
+        {
+          "question": "Which form of vitamin C is here?",
+          "answer": "Ascorbyl glucoside is the featured derivative."
+        },
+        {
+          "question": "Does it add color?",
+          "answer": "The amber comes from the glass. The serum concept is untinted."
+        }
+      ]
+    },
+    "variants": [
+      {
+        "id": "69208743215408",
+        "title": "30 mL",
+        "price": "44.00",
+        "available": true,
+        "image": "https://cdn.shopify.com/s/files/1/0869/6935/2496/files/stillweather-daybreak.jpg?v=1798267982"
+      }
+    ]
+  },
+  {
+    "id": "15558339068208",
+    "name": "Dune Ceramide Comfort Cream",
+    "category": "Moisturize",
+    "description": "The cream to reach for when a scarf catches on rough cheeks. A dense ribbon softens as you spread it, leaving a satin layer over dry patches.",
+    "image": "https://cdn.shopify.com/s/files/1/0869/6935/2496/files/stillweather-dune.jpg?v=1798267982",
+    "info": {
+      "details": "60 mL · Dry · Rich · Fictional product for store testing. Consult a clinician about allergies or skin concerns.",
+      "howToUse": "Warm a pea-sized amount between fingers and press over dry areas. Add more where you want a richer finish.",
+      "ingredients": "Water, glycerin, squalane, shea butter, cetearyl alcohol, glyceryl stearate, ceramide NP, cholesterol, phenoxyethanol.",
+      "faqs": [
+        {
+          "question": "Can I use it just on my cheeks?",
+          "answer": "Yes. Leave the center of the face lighter if you like."
+        },
+        {
+          "question": "How does it compare with Night Ferry?",
+          "answer": "Dune has a satin finish. Night Ferry leaves a heavier, glossier layer."
+        }
+      ]
+    },
+    "variants": [
+      {
+        "id": "69208752193840",
+        "title": "60 mL",
+        "price": "38.00",
+        "available": true,
+        "image": "https://cdn.shopify.com/s/files/1/0869/6935/2496/files/stillweather-dune.jpg?v=1798267982"
+      }
+    ]
+  },
+  {
+    "id": "15558338445616",
+    "name": "First Melt Cleansing Oil",
+    "category": "Cleanse",
+    "description": "A silky oil for evenings when your foundation is still going strong. Add water and the gold turns milky, carrying the day down the drain.",
+    "image": "https://cdn.shopify.com/s/files/1/0869/6935/2496/files/stillweather-first-melt.jpg?v=1798267982",
+    "info": {
+      "details": "150 mL · Makeup · Oil · Fictional product for store testing. Consult a clinician about allergies or skin concerns.",
+      "howToUse": "Massage two pumps over a dry face with dry hands. Wet your fingertips, work into a milk and rinse.",
+      "ingredients": "Sunflower seed oil, caprylic/capric triglyceride, polyglyceryl-4 oleate, squalane, tocopherol.",
+      "faqs": [
+        {
+          "question": "Do I need a second wash?",
+          "answer": "Only if you feel residue. Try Soft Rain for a creamy finish."
+        },
+        {
+          "question": "How does it compare with Sundown?",
+          "answer": "Both start on dry skin. This one flows straight from a pump, while Sundown travels as a solid."
+        }
+      ]
+    },
+    "variants": [
+      {
+        "id": "69208734335280",
+        "title": "150 mL",
+        "price": "28.00",
+        "available": true,
+        "image": "https://cdn.shopify.com/s/files/1/0869/6935/2496/files/stillweather-first-melt.jpg?v=1798267982"
+      }
+    ]
+  },
+  {
+    "id": "15558339297584",
+    "name": "High Noon Mineral Sunscreen Cream",
+    "category": "Sun Care",
+    "description": "A cream sunscreen concept for people who like a cushioned finish. The warm yellow tube is easy to spot on a crowded bathroom shelf.",
+    "image": "https://cdn.shopify.com/s/files/1/0869/6935/2496/files/stillweather-high-noon.jpg?v=1798267982",
+    "info": {
+      "details": "50 mL · Day · Mineral · Fictional sunscreen. No SPF or UV protection has been verified. For actual sun protection, follow the label of a tested sunscreen.",
+      "howToUse": "For the demo routine, spread evenly as the last skincare layer before makeup.",
+      "ingredients": "Zinc oxide, water, caprylic/capric triglyceride, glycerin, dimethicone, silica.",
+      "faqs": [
+        {
+          "question": "Is it tinted?",
+          "answer": "This cream is untinted. Sun Clay is the peach option."
+        },
+        {
+          "question": "Will it leave a white cast?",
+          "answer": "The mineral base may look pale. There is no wear testing across skin tones."
+        }
+      ]
+    },
+    "variants": [
+      {
+        "id": "69208752619824",
+        "title": "50 mL",
+        "price": "32.00",
+        "available": true,
+        "image": "https://cdn.shopify.com/s/files/1/0869/6935/2496/files/stillweather-high-noon.jpg?v=1798267982"
+      }
+    ]
+  },
+  {
+    "id": "15558339887408",
+    "name": "Last Light Squalane Face Oil",
+    "category": "Moisturize",
+    "description": "A few drops for the high points of the face when you want the light to catch. Squalane keeps the blend fluid, with a softer slip from jojoba.",
+    "image": "https://cdn.shopify.com/s/files/1/0869/6935/2496/files/stillweather-last-light.jpg?v=1798267982",
+    "info": {
+      "details": "30 mL · Dry · Luminous · Fictional product for store testing. Consult a clinician about allergies or skin concerns.",
+      "howToUse": "In the evening, warm a drop between palms and pat onto cheeks after moisturizer.",
+      "ingredients": "Squalane, jojoba seed oil, sunflower seed oil, rosehip fruit oil, tocopherol.",
+      "faqs": [
+        {
+          "question": "Can I wash off makeup with this?",
+          "answer": "This blend stays on skin. First Melt is designed to rinse away."
+        },
+        {
+          "question": "Is it as heavy as Night Ferry?",
+          "answer": "It has a thinner, glossier feel and works well on small areas."
+        }
+      ]
+    },
+    "variants": [
+      {
+        "id": "69208762614064",
+        "title": "30 mL",
+        "price": "42.00",
+        "available": true,
+        "image": "https://cdn.shopify.com/s/files/1/0869/6935/2496/files/stillweather-last-light.jpg?v=1798267982"
+      }
+    ]
+  },
+  {
+    "id": "15558338904368",
+    "name": "Low Tide Niacinamide Serum",
+    "category": "Serums",
+    "description": "For the forehead that turns glossy by lunch. This thin green tea gel dries to a soft finish and lets you leave dry cheeks out of the equation.",
+    "image": "https://cdn.shopify.com/s/files/1/0869/6935/2496/files/stillweather-low-tide.jpg?v=1798267982",
+    "info": {
+      "details": "30 mL · Combination · Shine · Fictional product for store testing. Consult a clinician about allergies or skin concerns.",
+      "howToUse": "Tap a drop across the forehead and nose after cleansing. Let it settle before applying moisturizer.",
+      "ingredients": "Water, niacinamide, propanediol, glycerin, green tea leaf extract, zinc PCA, hydroxyethylcellulose, phenoxyethanol.",
+      "faqs": [
+        {
+          "question": "Can I use it just on my nose?",
+          "answer": "Yes. A small area needs only a fraction of a drop."
+        },
+        {
+          "question": "Which cream goes with it in humidity?",
+          "answer": "Sea Mist keeps the next layer light."
+        }
+      ]
+    },
+    "variants": [
+      {
+        "id": "69208743510320",
+        "title": "30 mL",
+        "price": "34.00",
+        "available": true,
+        "image": "https://cdn.shopify.com/s/files/1/0869/6935/2496/files/stillweather-low-tide.jpg?v=1798267982"
+      }
+    ]
+  },
+  {
+    "id": "15558339100976",
+    "name": "Night Ferry Overnight Cream",
+    "category": "Moisturize",
+    "description": "A slow-melting night cream for the last few minutes before bed. Shea butter gives it a dense scoop and a lingering sheen.",
+    "image": "https://cdn.shopify.com/s/files/1/0869/6935/2496/files/stillweather-night-ferry.jpg?v=1798267982",
+    "info": {
+      "details": "50 mL · Night · Rich · Fictional product for store testing. Consult a clinician about allergies or skin concerns.",
+      "howToUse": "After your evening wash and any serum, press a thin layer over the face and neck. Leave on overnight.",
+      "ingredients": "Water, shea butter, glycerin, dimethicone, squalane, cetearyl alcohol, glyceryl stearate, panthenol, phenoxyethanol.",
+      "faqs": [
+        {
+          "question": "Do I rinse it like a mask?",
+          "answer": "Leave it in place until your morning wash."
+        },
+        {
+          "question": "Do I need an oil over it?",
+          "answer": "The cream is our richest finish. Try it on its own first."
+        }
+      ]
+    },
+    "variants": [
+      {
+        "id": "69208752226608",
+        "title": "50 mL",
+        "price": "48.00",
+        "available": true,
+        "image": "https://cdn.shopify.com/s/files/1/0869/6935/2496/files/stillweather-night-ferry.jpg?v=1798267982"
+      }
+    ]
+  },
+  {
+    "id": "15558339133744",
+    "name": "Petal Milk Daily Face Lotion",
+    "category": "Moisturize",
+    "description": "A pourable lotion for the days between weather systems. It spreads quickly across the face and neck and settles to a soft, even finish.",
+    "image": "https://cdn.shopify.com/s/files/1/0869/6935/2496/files/stillweather-petal-milk.jpg?v=1798267982",
+    "info": {
+      "details": "100 mL · Daily · Lotion · Fictional product for store testing. Consult a clinician about allergies or skin concerns.",
+      "howToUse": "Smooth one pump over the face and neck after cleansing or serum. Use morning or evening.",
+      "ingredients": "Water, glycerin, caprylic/capric triglyceride, squalane, cetearyl alcohol, glyceryl stearate citrate, panthenol, phenoxyethanol.",
+      "faqs": [
+        {
+          "question": "Does it contain dairy?",
+          "answer": "Milk describes the texture. The sample ingredient list contains no dairy."
+        },
+        {
+          "question": "How heavy is it?",
+          "answer": "It sits between the light gel of Sea Mist and the dense cream of Dune."
+        }
+      ]
+    },
+    "variants": [
+      {
+        "id": "69208752259376",
+        "title": "100 mL",
+        "price": "35.00",
+        "available": true,
+        "image": "https://cdn.shopify.com/s/files/1/0869/6935/2496/files/stillweather-petal-milk.jpg?v=1798267982"
+      }
+    ]
+  },
+  {
+    "id": "15558339526960",
+    "name": "Pocket Sun Sunscreen Stick",
+    "category": "Sun Care",
+    "description": "A twist-up sunscreen concept for the little bends around ears and along the hairline. A wax base gives the stick a smooth, solid glide.",
+    "image": "https://cdn.shopify.com/s/files/1/0869/6935/2496/files/stillweather-pocket-sun.jpg?v=1798267982",
+    "info": {
+      "details": "18 g · Day · Portable · Fictional sunscreen. No SPF or UV protection has been verified. For actual sun protection, follow the label of a tested sunscreen.",
+      "howToUse": "For the demo, twist up just the tip. Make four passes over each area and rub in for an even layer.",
+      "ingredients": "Zinc oxide, caprylic/capric triglyceride, synthetic wax, sunflower seed wax, squalane, tocopherol.",
+      "faqs": [
+        {
+          "question": "Can I dab it once?",
+          "answer": "A single swipe can miss spots. The demo shows overlapping passes."
+        },
+        {
+          "question": "Is it a lip balm?",
+          "answer": "This is a face stick. Windbreak is our lip balm and carries no SPF."
+        }
+      ]
+    },
+    "variants": [
+      {
+        "id": "69208753045808",
+        "title": "18 g",
+        "price": "24.00",
+        "available": true,
+        "image": "https://cdn.shopify.com/s/files/1/0869/6935/2496/files/stillweather-pocket-sun.jpg?v=1798267982"
+      }
+    ]
+  },
+  {
+    "id": "15558338707760",
+    "name": "Quiet Hour Oat Milk Serum",
+    "category": "Serums",
+    "description": "A milky middle layer for days spent under the air conditioner. A little squalane gives each drop more glide than a water gel.",
+    "image": "https://cdn.shopify.com/s/files/1/0869/6935/2496/files/stillweather-quiet-hour.jpg?v=1798267982",
+    "info": {
+      "details": "30 mL · Dry · Milky · Fictional product for store testing. Consult a clinician about allergies or skin concerns.",
+      "howToUse": "After cleansing, spread two drops over cheeks and chin. Finish with Petal Milk if you want a light lotion on top.",
+      "ingredients": "Water, glycerin, squalane, propanediol, oat kernel extract, panthenol, glyceryl stearate citrate, xanthan gum, phenoxyethanol.",
+      "faqs": [
+        {
+          "question": "Is the scent lavender?",
+          "answer": "The lilac color belongs to the bottle. There is no lavender in the ingredient concept."
+        },
+        {
+          "question": "How is it different from Reservoir?",
+          "answer": "Choose Quiet Hour for a soft, creamy feel and Reservoir for a wet sheen."
+        }
+      ]
+    },
+    "variants": [
+      {
+        "id": "69208743117104",
+        "title": "30 mL",
+        "price": "39.00",
+        "available": true,
+        "image": "https://cdn.shopify.com/s/files/1/0869/6935/2496/files/stillweather-quiet-hour.jpg?v=1798267982"
+      }
+    ]
+  },
+  {
+    "id": "15558338674992",
+    "name": "Reservoir Hydrating Serum",
+    "category": "Serums",
+    "description": "A water-light serum for cheeks that feel tight under a shiny forehead. The clear drops leave a little spring and a damp sheen under cream.",
+    "image": "https://cdn.shopify.com/s/files/1/0869/6935/2496/files/stillweather-reservoir.jpg?v=1798267982",
+    "info": {
+      "details": "30 mL · Dehydrated · Dewy · Fictional product for store testing. Consult a clinician about allergies or skin concerns.",
+      "howToUse": "Press two drops into slightly damp skin after washing. Follow with your usual moisturizer.",
+      "ingredients": "Water, glycerin, propanediol, betaine, panthenol, sodium hyaluronate, hydroxyethylcellulose, phenoxyethanol.",
+      "faqs": [
+        {
+          "question": "Will it feel oily?",
+          "answer": "It has a watery gel texture and a briefly tacky finish."
+        },
+        {
+          "question": "Do I need Cloudburst too?",
+          "answer": "Damp skin after washing already gives you a good starting point."
+        }
+      ]
+    },
+    "variants": [
+      {
+        "id": "69208743084336",
+        "title": "30 mL",
+        "price": "36.00",
+        "available": true,
+        "image": "https://cdn.shopify.com/s/files/1/0869/6935/2496/files/stillweather-reservoir.jpg?v=1798267982"
+      }
+    ]
+  },
+  {
+    "id": "15558340051248",
+    "name": "Rosebank Pink Clay Mask",
+    "category": "Cleanse",
+    "description": "A creamy pink clay mask for the shiny strip down the middle of the face. Paint a little over the nose and chin while the kettle boils.",
+    "image": "https://cdn.shopify.com/s/files/1/0869/6935/2496/files/stillweather-rosebank.jpg?v=1798267982",
+    "info": {
+      "details": "60 g · Combination · Rinse-Off · Fictional product for store testing. Consult a clinician about allergies or skin concerns.",
+      "howToUse": "Spread a thin layer over clean skin away from eyes and lips. Rinse after five minutes, before the clay cracks. Follow with lotion.",
+      "ingredients": "Water, kaolin, glycerin, bentonite, sunflower seed oil, xanthan gum, iron oxides, phenoxyethanol.",
+      "faqs": [
+        {
+          "question": "Can I leave my cheeks bare?",
+          "answer": "Yes. Apply only where you like a less glossy finish."
+        },
+        {
+          "question": "Does it smell of roses?",
+          "answer": "The name comes from the pink color. The concept includes no rose perfume."
+        }
+      ]
+    },
+    "variants": [
+      {
+        "id": "69208770806064",
+        "title": "60 g",
+        "price": "30.00",
+        "available": true,
+        "image": "https://cdn.shopify.com/s/files/1/0869/6935/2496/files/stillweather-rosebank.jpg?v=1798267982"
+      }
+    ]
+  },
+  {
+    "id": "15558339035440",
+    "name": "Sea Mist Water Gel Moisturizer",
+    "category": "Moisturize",
+    "description": "For sticky afternoons when cream feels like another sweater. This translucent gel spreads into a thin film with a fresh, barely glossy finish.",
+    "image": "https://cdn.shopify.com/s/files/1/0869/6935/2496/files/stillweather-sea-mist.jpg?v=1798267982",
+    "info": {
+      "details": "50 mL · Humid · Gel · Fictional product for store testing. Consult a clinician about allergies or skin concerns.",
+      "howToUse": "Smooth a small scoop over clean skin, after serum if you use one. Let it settle before sunscreen.",
+      "ingredients": "Water, glycerin, propanediol, betaine, panthenol, sodium hyaluronate, carbomer, tromethamine, phenoxyethanol.",
+      "faqs": [
+        {
+          "question": "Is this a spray?",
+          "answer": "Sea Mist is a gel in a jar. Cloudburst is the spray."
+        },
+        {
+          "question": "What if I want more cushion?",
+          "answer": "Petal Milk is the next weight up."
+        }
+      ]
+    },
+    "variants": [
+      {
+        "id": "69208752161072",
+        "title": "50 mL",
+        "price": "32.00",
+        "available": true,
+        "image": "https://cdn.shopify.com/s/files/1/0869/6935/2496/files/stillweather-sea-mist.jpg?v=1798267982"
+      }
+    ]
+  },
+  {
+    "id": "15558338478384",
+    "name": "Soft Rain Oat Cleansing Milk",
+    "category": "Cleanse",
+    "description": "For mornings when even the thought of foam makes your cheeks feel tight. This oat milk slips over skin and rinses away with a soft finish.",
+    "image": "https://cdn.shopify.com/s/files/1/0869/6935/2496/files/stillweather-soft-rain.jpg?v=1798267982",
+    "info": {
+      "details": "150 mL · Dry · Creamy · Fictional product for store testing. Consult a clinician about allergies or skin concerns.",
+      "howToUse": "Smooth one pump over damp skin. Massage gently and rinse with lukewarm water.",
+      "ingredients": "Water, glycerin, sunflower seed oil, coco-glucoside, cetearyl alcohol, oat kernel extract, xanthan gum, phenoxyethanol.",
+      "faqs": [
+        {
+          "question": "Does it lather?",
+          "answer": "Very little. Cool Rinse gives you a little more foam."
+        },
+        {
+          "question": "Will it take off heavy makeup?",
+          "answer": "For a full face of makeup, start with First Melt."
+        }
+      ]
+    },
+    "variants": [
+      {
+        "id": "69208734368048",
+        "title": "150 mL",
+        "price": "26.00",
+        "available": true,
+        "image": "https://cdn.shopify.com/s/files/1/0869/6935/2496/files/stillweather-soft-rain.jpg?v=1798267982"
+      }
+    ]
+  },
+  {
+    "id": "15558339428656",
+    "name": "Sun Clay Tinted Mineral Sunscreen",
+    "category": "Sun Care",
+    "description": "A warm peach tint and a satin finish for mornings when you want a little color. The single shade is deliberately sheer.",
+    "image": "https://cdn.shopify.com/s/files/1/0869/6935/2496/files/stillweather-sun-clay.jpg?v=1798267982",
+    "info": {
+      "details": "50 mL · Day · Tinted · Fictional sunscreen. No SPF or UV protection has been verified. For actual sun protection, follow the label of a tested sunscreen.",
+      "howToUse": "For the demo, spread the cream evenly after moisturizer. Check how the tint looks along the jaw in daylight.",
+      "ingredients": "Zinc oxide, water, caprylic/capric triglyceride, dimethicone, iron oxides, glycerin, silica.",
+      "faqs": [
+        {
+          "question": "Is the shade universal?",
+          "answer": "The peach tone may look too warm or light on some complexions."
+        },
+        {
+          "question": "Is this a clay mask?",
+          "answer": "Clay refers to the color. Rosebank is our rinse-off mask."
+        }
+      ]
+    },
+    "variants": [
+      {
+        "id": "69208752947504",
+        "title": "50 mL",
+        "price": "38.00",
+        "available": true,
+        "image": "https://cdn.shopify.com/s/files/1/0869/6935/2496/files/stillweather-sun-clay.jpg?v=1798267982"
+      }
+    ]
+  },
+  {
+    "id": "15558338576688",
+    "name": "Sundown Cleansing Balm",
+    "category": "Cleanse",
+    "description": "A scoopable first cleanse for nights away. The balm softens under warm fingers so you can take your time working around the hairline and jaw.",
+    "image": "https://cdn.shopify.com/s/files/1/0869/6935/2496/files/stillweather-sundown.jpg?v=1798267982",
+    "info": {
+      "details": "80 g · Makeup · Balm · Fictional product for store testing. Consult a clinician about allergies or skin concerns.",
+      "howToUse": "Lift a small scoop with a dry spatula. Melt between fingertips, massage onto dry skin, add water and rinse.",
+      "ingredients": "Caprylic/capric triglyceride, sunflower seed oil, PEG-20 glyceryl triisostearate, synthetic wax, jojoba oil, tocopherol.",
+      "faqs": [
+        {
+          "question": "Can I leave it on overnight?",
+          "answer": "Rinse it off. Last Light is the leave-on oil."
+        },
+        {
+          "question": "Why keep the spatula dry?",
+          "answer": "Water starts the change from balm to milk inside the jar."
+        }
+      ]
+    },
+    "variants": [
+      {
+        "id": "69208734662960",
+        "title": "80 g",
+        "price": "32.00",
+        "available": true,
+        "image": "https://cdn.shopify.com/s/files/1/0869/6935/2496/files/stillweather-sundown.jpg?v=1798267982"
+      }
+    ]
+  },
+  {
+    "id": "15558340116784",
+    "name": "Windbreak Cushion Lip Balm",
+    "category": "Moisturize",
+    "description": "A clear balm with enough grip to stay where you put it. The narrow tube dispenses a tiny bead for a low shine or a thicker coat for bedtime.",
+    "image": "https://cdn.shopify.com/s/files/1/0869/6935/2496/files/stillweather-windbreak.jpg?v=1798267982",
+    "info": {
+      "details": "12 g · Lips · Balm · Fictional product for store testing. Consult a clinician about allergies or skin concerns.",
+      "howToUse": "Smooth a small bead over lips. Reapply as desired, or press on a thicker layer in the evening.",
+      "ingredients": "Castor seed oil, shea butter, jojoba seed oil, candelilla wax, tocopherol.",
+      "faqs": [
+        {
+          "question": "Does the burgundy cap indicate a tint?",
+          "answer": "The balm is clear and leaves a soft gloss."
+        },
+        {
+          "question": "Does it have SPF?",
+          "answer": "There is no sun protection claim for this balm."
+        }
+      ]
+    },
+    "variants": [
+      {
+        "id": "69208770871600",
+        "title": "12 g",
+        "price": "14.00",
+        "available": true,
+        "image": "https://cdn.shopify.com/s/files/1/0869/6935/2496/files/stillweather-windbreak.jpg?v=1798267982"
+      }
+    ]
+  }
+]

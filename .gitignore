@@ -15,6 +15,14 @@ dist-ssr
 .env.*
 !.env.example
 .convex/
+.vercel/
+*.tsbuildinfo
+coverage/
+
+# Keep only the product images used by the storefront from the import kit.
+/Stillweather.zip
+/Stillweather/*
+!/Stillweather/images/
 
 # Editor directories and files
 .vscode/*

@@ -1,40 +1,7 @@
 import * as T from "three";
-import { Reflector } from "three/examples/jsm/objects/Reflector.js";
-import { Model, brass, glow, panel, texture } from "./model";
-import { depth, entrance, trees, width } from "./layout";
 
-function polish() {
-  // Render the room once at reduced resolution, then scatter the reflection
-  // along the polished stone. The underlying tile mesh still receives shadows.
-  const mirror = new Reflector(new T.PlaneGeometry(width, depth), {
-    textureWidth: 640,
-    textureHeight: 384,
-    multisample: 0,
-    clipBias: 0.0001,
-  });
-  const surface = mirror.material as T.ShaderMaterial;
-  surface.fragmentShader = `
-    uniform sampler2D tDiffuse;
-    varying vec4 vUv;
-    void main(){
-      vec2 uv=vUv.xy/vUv.w;
-      vec3 color=texture2D(tDiffuse,uv).rgb*4.;
-      for(int i=0;i<10;i++){
-        float phase=float(i)*2.4;
-        vec2 delta=vec2(cos(phase),sin(phase)*2.)*sqrt(float(i)+1.)*.0016;
-        color+=texture2D(tDiffuse,uv+delta).rgb;
-      }
-      gl_FragColor=vec4(color/14.,.16+.12*smoothstep(.0,.46,uv.y));
-      #include <colorspace_fragment>
-    }
-  `;
-  surface.transparent = true;
-  surface.depthWrite = false;
-  mirror.rotation.x = -Math.PI / 2;
-  mirror.position.y = 0.007;
-  mirror.renderOrder = -2;
-  return mirror;
-}
+import { Model, wood, brass, glow, panel, texture } from "./model";
+import { depth, entrance, trees, width } from "./layout";
 
 function glass(w: number, h: number) {
   return new T.Mesh(
@@ -100,7 +67,7 @@ function storefront() {
     pane.position.set((start + end) / 2, 1.58, z);
     m.group.add(pane);
   }
-  m.box(bronze, 0, 3.35, z, width, 0.43, 0.21);
+  m.box(bronze, 0, 3.4, z, width, 0.54, 0.21);
   m.box(brass, 0, 3.13, z, width, 0.036, 0.22);
   const front = m.finish();
   const side = new Model();
@@ -129,7 +96,7 @@ function storefront() {
   }
   side.box(bronze, x, 0.095, 0, 0.17, 0.19, depth);
   side.box(brass, x, 3.12, 0, 0.146, 0.034, depth);
-  side.box(bronze, x, 3.3, 0, 0.13, 0.3, depth);
+  side.box(bronze, x, 3.4, 0, 0.13, 0.54, depth);
   const street = new T.Texture();
   // Keep the panorama within the texture limit of lower-memory phones.
   new T.ImageBitmapLoader()
@@ -156,14 +123,73 @@ function storefront() {
   return { front, side: side.finish() };
 }
 
-export function architecture(ceiling: T.Group, plant: T.Group, brand: string) {
+function timberCeiling() {
+  const m = new Model();
+  const plaster = "#fff6e7";
+  m.box(plaster, 0, 3.78, 0, width, 0.24, depth);
+  m.slab(diffuser, 0, 3.636, 0, 12.97, 0.086, 6.98, 0.84);
+  m.slab("#281a11", 0, 3.59, 0, 12.48, 0.06, 6.48, 0.75);
+  // Trim each batten to the radiused corners of the recessed panel.
+  for (let i = -62; i <= 62; i++) {
+    const x = i * 0.1;
+    const edge = Math.max(0, Math.abs(x) - 5.49);
+    const length = 4.98 + 2 * Math.sqrt(0.75 ** 2 - edge ** 2);
+    m.box(
+      [["#cfdae1", "#d6e0e9", "#c6d2d9"][Math.abs(i) % 3], wood],
+      x,
+      3.554,
+      0,
+      0.076,
+      0.052,
+      length,
+    );
+  }
+  for (const side of [-1, 1]) {
+    for (let i = -5; i <= 5; i++) {
+      m.cyl(brass, i * 1.53, 3.645, side * 4.79, 0.075, 0.034);
+      m.cyl(glow, i * 1.53, 3.625, side * 4.79, 0.062, 0.015);
+    }
+    for (const offset of [7.78, 7.86])
+      m.box("#493e35", side * offset, 3.649, 0, 0.03, 0.03, 8.6);
+  }
+  for (const [x, z] of [
+    [-4.9, 2.45],
+    [0.3, 2.45],
+    [-4.9, -1.65],
+    [0.3, -1.65],
+  ]) {
+    m.cyl(brass, x, 3.5, z, 0.15, 0.06);
+    for (const [offset, y, r] of [
+      [-0.37, 2.73, 0.56],
+      [0.41, 2.94, 0.49],
+    ]) {
+      m.pendant(brass, x + offset, y, z, r, 0.033, 0.027);
+      m.pendant(diffuser, x + offset, y - 0.027, z, r, 0.025, 0.004);
+      for (let i = 0; i < 3; i++) {
+        const a = (i * Math.PI * 2) / 3;
+        const dx = offset + Math.sin(a) * r,
+          dz = Math.cos(a) * r;
+        const dy = 3.48 - y;
+        m.cable(x, 3.48, z, dx, -dy, dz);
+      }
+    }
+  }
+  for (let i = -4; i <= 4; i++) {
+    for (const z of [-2.98, 2.98]) {
+      m.cyl(brass, i * 1.4, 3.525, z, 0.054, 0.014);
+      m.cyl(diffuser, i * 1.4, 3.516, z, 0.039, 0.006);
+    }
+  }
+  return m.finish();
+}
+
+export function architecture(plant: T.Group, brand: string) {
   const shell = new T.Group();
   const facade = storefront();
-  const roof = ceiling.clone();
+  const roof = timberCeiling();
   shell.add(roof, facade.front, facade.side);
   const doors = [slidingDoor(-1, brand), slidingDoor(1, brand)];
-  const reflection = polish();
-  shell.add(...doors, reflection);
+  shell.add(...doors);
   const greenery = new T.Group();
   trees.forEach(({ x, z }, i) => {
     const leaves = plant.clone();
@@ -178,6 +204,28 @@ export function architecture(ceiling: T.Group, plant: T.Group, brand: string) {
     leaves.scale.setScalar(i === 0 ? 1.17 : 0.93);
     greenery.add(leaves);
   });
+  // Reuse the leaf meshes in a vertical garden with a single draw per material.
+  plant.updateMatrixWorld();
+  const placement = new T.Object3D();
+  plant.traverse((part) => {
+    if (!(part instanceof T.Mesh)) return;
+    const leaves = new T.InstancedMesh(part.geometry, part.material, 24);
+    for (let i = 0; i < leaves.count; i++) {
+      const row = Math.floor(i / 4);
+      placement.position.set(
+        -4.02 + ((i % 4) - 1.5) * 0.49,
+        0.43 + row * 0.47,
+        -depth / 2 + 0.41,
+      );
+      placement.rotation.set(0.25, 2.4 * i, 0.25 * Math.sin(i * 3.7));
+      placement.scale.setScalar(0.54 + 0.07 * Math.sin(i * 1.3));
+      placement.updateMatrix();
+      leaves.setMatrixAt(i, placement.matrix.multiply(part.matrixWorld));
+      leaves.setColorAt(i, new T.Color().setScalar(0.54 + (0.4 * (i % 4)) / 3));
+    }
+    leaves.receiveShadow = true;
+    greenery.add(leaves);
+  });
   const threshold = new T.Mesh(
     new T.BoxGeometry(2.91, 0.12, 1.94),
     new T.MeshStandardMaterial({ color: "#70564c" }),
@@ -187,7 +235,6 @@ export function architecture(ceiling: T.Group, plant: T.Group, brand: string) {
   let openness = 0;
   function update(pos: T.Vector3, camera: T.Camera, map: boolean, dt: number) {
     roof.visible = !map;
-    reflection.visible = !map;
     // Cut away only the facade between the shoulder camera and the player.
     const cutaway = pos.z <= depth / 2 && camera.position.z > depth / 2 - 0.28;
     facade.front.visible = !map && !cutaway;
@@ -203,10 +250,40 @@ export function architecture(ceiling: T.Group, plant: T.Group, brand: string) {
       door.visible = !map && !cutaway;
     });
   }
-  return { shell, greenery, update, reflection };
+  return { shell, greenery, update };
 }
 
-// Local glow baked into the display backs keeps shelf lighting independent of GPU light limits.
+// Bake one strip's falloff and jamb occlusion for all shelf recesses.
+// Use a light map so the backing still receives cast shadows and reflections.
+const wash = texture(512, 128, (c) => {
+  const g = c.createLinearGradient(0, 0, 0, 128);
+  g.addColorStop(0, "#fffbe6");
+  g.addColorStop(0.13, "#ffe7c2");
+  g.addColorStop(0.48, "#ad957b");
+  g.addColorStop(0.87, "#846951");
+  g.addColorStop(1, "#402911");
+  c.fillStyle = g;
+  c.fillRect(0, 0, 512, 128);
+  const edges = c.createLinearGradient(0, 0, 512, 0);
+  for (const t of [0, 1]) {
+    edges.addColorStop(t, "#180e06d0");
+    edges.addColorStop(0.06 + 0.88 * t, "#180e0600");
+  }
+  c.fillStyle = edges;
+  c.fillRect(0, 0, 512, 128);
+});
+const backing = new T.MeshStandardMaterial({
+  color: "#a78d74",
+  lightMap: wash,
+  lightMapIntensity: 9,
+  roughness: 0.83,
+});
+const diffuser: [string, T.Material] = [
+  "#fff4d8",
+  new T.MeshStandardMaterial({
+    emissive: new T.Color(4, 2.65, 1.34),
+  }),
+];
 export function lightbox(
   m: Model,
   x: number,
@@ -215,16 +292,7 @@ export function lightbox(
   w: number,
   h: number,
 ) {
-  const map = texture(64, 256, (c) => {
-    const light = c.createLinearGradient(0, 0, 0, 256);
-    light.addColorStop(0, "#fffef2");
-    light.addColorStop(0.08, "#ffefd2");
-    light.addColorStop(0.58, "#e8c6a4");
-    light.addColorStop(0.91, "#bd876a");
-    light.addColorStop(1, "#ffebc9");
-    c.fillStyle = light;
-    c.fillRect(0, 0, 64, 256);
-  });
-  panel(m.group, map, x, y, z, w, h);
-  m.box(glow, x, y + h / 2, z + 0.01, w, 0.026, 0.035);
+  m.decal(backing, x, y, z, w, h);
+  m.box(diffuser, x, y + h / 2 - 0.029, z + 0.11, w, 0.013, 0.039);
+  m.box(brass, x, y + h / 2 - 0.025, z + 0.37, w, 0.009, 0.029);
 }

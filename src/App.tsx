@@ -65,6 +65,10 @@ import type { Controls, View, Friend } from "./store/World";
 const World = lazy(() => import("./store/World"));
 
 const icons = {
+  Cleanse: Droplets,
+  Serums: SprayCan,
+  Moisturize: Flower2,
+  "Sun Care": Sparkles,
   Skincare: Droplets,
   Makeup: Brush,
   Haircare: Flower2,
@@ -151,7 +155,13 @@ function Pack({ product: p }: { product: Product }) {
           className="cap"
           style={p.shape === "lip" ? { backgroundColor: p.color } : undefined}
         />
-        <span>{p.variants ? "LITTLE INTERLUDE" : "LUMIÈRE"}</span>
+        <span>
+          {p.image?.includes("stillweather-")
+            ? "STILLWEATHER"
+            : p.variants
+              ? "LITTLE INTERLUDE"
+              : "LUMIÈRE"}
+        </span>
       </div>
     </div>
   );
@@ -180,7 +190,8 @@ function FriendActivity({
           </small>
           <strong>{product.name}</strong>
           <small>
-            ${product.price}
+            {store.currencySymbol ?? "$"}
+            {product.price}
             {product.size !== "Standard" && " · " + product.size}
           </small>
         </span>
@@ -275,7 +286,10 @@ function Products({
         </div>
         <div className="detail">
           <h3>{selected.name}</h3>
-          <strong>${selected.price}</strong>
+          <strong>
+            {store.currencySymbol ?? "$"}
+            {selected.price}
+          </strong>
         </div>
         {selected.variants && variant && (
           <>
@@ -303,6 +317,25 @@ function Products({
           </>
         )}
         <p>{selected.description}</p>
+        {selected.info && (
+          <>
+            <p>{selected.info.details}</p>
+            <details>
+              <summary>How to use</summary>
+              <p>{selected.info.howToUse}</p>
+            </details>
+            <details>
+              <summary>Ingredients</summary>
+              <p>{selected.info.ingredients}</p>
+            </details>
+            {selected.info.faqs.map((faq) => (
+              <details key={faq.question}>
+                <summary>{faq.question}</summary>
+                <p>{faq.answer}</p>
+              </details>
+            ))}
+          </>
+        )}
         {ask && (
           <button className="surface ask" onClick={() => ask(selected)}>
             <MessageCircle />
@@ -368,7 +401,8 @@ function Products({
             <Pack product={p} />
             <strong>{p.name}</strong>
             <span>
-              ${p.price} · {p.size}
+              {store.currencySymbol ?? "$"}
+              {p.price} · {p.size}
             </span>
           </button>
         ))}
@@ -382,7 +416,7 @@ function Products({
 
 type StoreProps = { store: Storefront };
 function CatalogFallback({ store }: StoreProps) {
-  const cart = useCart(store.campaign?.ids);
+  const cart = useCart(store.campaign?.ids, store.cartEndpoint);
   const [review, setReview] = useState(false);
   const [category, setCategory] = useState<Section>();
   return (
@@ -421,9 +455,12 @@ function CatalogFallback({ store }: StoreProps) {
 
 export default function App({ store }: StoreProps) {
   const params = new URLSearchParams(location.search);
-  const campaign = readCampaign(params);
+  const campaign = store.fixtures.some((f) => f.name === "Featured")
+    ? readCampaign(params)
+    : undefined;
 
-  if (params.has("studio")) return <CampaignStudio store={store} />;
+  if (params.has("studio") && store.fixtures.some((f) => f.name === "Featured"))
+    return <CampaignStudio store={store} />;
   if (campaign) {
     const shop = campaignStore(store, campaign);
     if (!collection(shop, "Featured").length)
@@ -475,7 +512,7 @@ function Banner({ store, open }: { store: Storefront; open?: () => void }) {
 }
 
 function Store({ store }: StoreProps) {
-  const cart = useCart(store.campaign?.ids);
+  const cart = useCart(store.campaign?.ids, store.cartEndpoint);
   const [view, setView] = useState<View>("third");
   const [name, setName] = useState("");
   const [nearby, setNearby] = useState<Section>();
@@ -715,7 +752,8 @@ function Store({ store }: StoreProps) {
                 <Pack product={product} />
                 <strong>{product.name}</strong>
                 <span>
-                  ${product.price} · {product.size}
+                  {store.currencySymbol ?? "$"}
+                  {product.price} · {product.size}
                 </span>
               </button>
             ))}
@@ -723,7 +761,10 @@ function Store({ store }: StoreProps) {
         </aside>
       )}
       <nav className="quick-visit" aria-label="Walk to a display">
-        {(["Featured", ...store.categories] as Section[]).map((section) => {
+        {(store.fixtures.some((f) => f.name === "Featured")
+          ? ["Featured" as const, ...store.categories]
+          : store.categories
+        ).map((section) => {
           const Icon = icons[section];
           return (
             <button
@@ -923,23 +964,32 @@ function Store({ store }: StoreProps) {
           )}
           {panel === "help" && (
             <div className="guide">
-              <h3>Collections</h3>
-              <p>
-                <a href={store.campaign ? "/" : "?campaign=" + radiance.slug}>
-                  {store.campaign
-                    ? "Return to the regular store"
-                    : radiance.title}
-                </a>
-              </p>
-              <p>
-                <a
-                  href={
-                    location.search ? location.search + "&studio" : "?studio"
-                  }
-                >
-                  Campaign studio
-                </a>
-              </p>
+              {store.fixtures.some((f) => f.name === "Featured") && (
+                <>
+                  {" "}
+                  <h3>Collections</h3>
+                  <p>
+                    <a
+                      href={store.campaign ? "/" : "?campaign=" + radiance.slug}
+                    >
+                      {store.campaign
+                        ? "Return to the regular store"
+                        : radiance.title}
+                    </a>
+                  </p>
+                  <p>
+                    <a
+                      href={
+                        location.search
+                          ? location.search + "&studio"
+                          : "?studio"
+                      }
+                    >
+                      Campaign studio
+                    </a>
+                  </p>
+                </>
+              )}
               <h3>Walk around</h3>
               <p>
                 Tap the floor to walk and swipe to look around. On phones, tap a
@@ -973,9 +1023,11 @@ function Store({ store }: StoreProps) {
                 {store.askAdvisor
                   ? "AI replies use the store catalog. Avoid sharing personal details. "
                   : "Replies are scripted. "}
-                {store.cartEndpoint
-                  ? "Checkout is a simulation. No order will be placed."
-                  : "Checkout is unavailable in this preview."}
+                {store.checkout === "shopify"
+                  ? "Continue to the Shopify cart to review your items and check out."
+                  : store.cartEndpoint
+                    ? "Checkout is a simulation. No order will be placed."
+                    : "Checkout is unavailable in this preview."}
               </p>
             </div>
           )}
@@ -985,20 +1037,32 @@ function Store({ store }: StoreProps) {
   );
 }
 
-export function ConnectedStore() {
-  const feed = useQuery(api.catalog.storefront);
+export function ConnectedStore({ snapshot }: { snapshot?: Storefront }) {
+  const feed = useQuery(api.catalog.storefront, snapshot ? "skip" : {});
   const askAdvisor = useAction(api.advisor.ask);
   const transcribe = useAction(api.voice.transcribe);
   const synthesize = useAction(api.voice.synthesize);
-  const store = useMemo(
+  const store = useMemo<Storefront | undefined | null>(
     () =>
-      feed && {
-        ...fromConvex(feed),
-        sharedVisits: feed.sharedVisits,
-        askAdvisor,
-        voice: { transcribe, synthesize },
-      },
-    [feed, askAdvisor, transcribe, synthesize],
+      snapshot
+        ? {
+            ...snapshot,
+            askAdvisor: (input) =>
+              askAdvisor({ ...input, store: "stillweather" }),
+            voice: {
+              transcribe: (input) =>
+                transcribe({ ...input, store: "stillweather" }),
+              synthesize: (input) =>
+                synthesize({ ...input, store: "stillweather" }),
+            },
+          }
+        : feed && {
+            ...fromConvex(feed),
+            sharedVisits: feed.sharedVisits,
+            askAdvisor,
+            voice: { transcribe, synthesize },
+          },
+    [snapshot, feed, askAdvisor, transcribe, synthesize],
   );
   if (store === undefined)
     return <div className="loading">Opening Little Interlude…</div>;

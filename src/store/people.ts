@@ -25,7 +25,28 @@ function human(assets: GLTF[], name: Look, tint?: string) {
     part.receiveShadow = true;
     if (tint && (part.name.startsWith("Outfit") || part.name === "Top_shirt")) {
       outfit = (part.material as T.MeshStandardMaterial).clone();
-      outfit.color.set(tint);
+
+      // Some outfit maps include exposed arms. Preserve warm skin tones,
+      // and keep the fabric shading when changing the colour of the cloth.
+      outfit.roughness = 0.81;
+      outfit.onBeforeCompile = (shader) => {
+        shader.uniforms.fabricColor = { value: new T.Color(tint) };
+        shader.fragmentShader =
+          "uniform vec3 fabricColor;\n" +
+          shader.fragmentShader.replace(
+            "#include <map_fragment>",
+            `
+          #include <map_fragment>
+          #ifdef USE_MAP
+            vec3 fabric = diffuseColor.rgb;
+            float value = dot(fabric,vec3(0.30,0.59,0.11));
+            float warm = smoothstep(0.005,0.045,min(fabric.r-fabric.g,fabric.g-fabric.b));
+            vec3 dyed = fabricColor * pow(value,0.70) * 1.68;
+            diffuseColor.rgb = mix(dyed,fabric,warm);
+          #endif
+        `,
+          );
+      };
       part.material = outfit;
     }
     if (part.name === "Hair") {
@@ -116,7 +137,7 @@ export function player(assets: GLTF[], avatar: Avatar, slot: number) {
 export const crowd = (assets: GLTF[]) =>
   arrivals.map(([look, stops, advisor]) => ({
     advisor,
-    ...person(assets, look, stops[0], stops[0].facing, "#d75272"),
+    ...person(assets, look, stops[0], stops[0].facing, "#498174"),
     stops,
     index: 0,
     wait: stops[0].duration,

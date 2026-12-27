@@ -1,6 +1,6 @@
 import { depth, width, type Point, type Section } from "./layout.ts";
 
-export const walkingPitch = 0.113;
+export const walkingPitch = 0.045;
 
 export class DisplayView {
   private displays;
