@@ -3,7 +3,7 @@ import { roles } from "./lib/shopping";
 
 export const dimensions = 512;
 export const embeddingModel = "text-embedding-3-small";
-const chatModel = "gpt-4.1-mini";
+const chatModel = "gpt-6-luna";
 
 async function request(path: string, data: object) {
   if (!env.OPENAI_API_KEY) throw Error("OpenAI is not configured");
@@ -58,7 +58,7 @@ export async function generate(
   const result = (await request("chat/completions", {
     model: chatModel,
     store: false,
-    temperature: 0.2,
+    reasoning_effort: "none",
     max_completion_tokens: 480,
     messages: [
       { role: "system", content: instructions },
