@@ -13,11 +13,11 @@
 - **Auth:** none
 - **AI models:** gpt-4.1-mini, text-embedding-3-small, universal-3-6-pro
 - **Started:** 2026-12-24T20:15:51Z
-- **Last updated:** 2026-12-25T12:06:34Z
+- **Last updated:** 2026-12-27T05:44:16Z
 
 ## Partner evidence
 
-- **Convex:** React subscribes to the storefront query. Convex caches product photos, schedules embedding updates and searches products by vector when AI is configured (`src/App.tsx`, `convex/importer.ts`, `convex/catalog.ts`, `convex/ai.ts`, `convex/advisor.ts`).
+- **Convex:** Little Interlude uses a live catalog, cached photos, vector search and shared visits. Advisor actions also answer questions from Stillweather’s bundled catalog (`convex/catalog.ts`, `convex/importer.ts`, `convex/ai.ts`, `convex/visits.ts`, `convex/advisor.ts`, `src/App.tsx`).
 - **AssemblyAI:** Optional voice actions transcribe questions and synthesize advisor replies when the API key is configured (`convex/voice.ts`, `src/useVoice.ts`).
 - **Sentry:** Browser, React, module loading and checkout errors are reported only when `VITE_SENTRY_DSN` is set. The event filter removes raw error messages and URL queries (`src/main.tsx`, `src/sentry.ts`, `src/sentryEvent.ts`, `src/Cart.tsx`).
 
@@ -38,8 +38,13 @@ Imported Little Interlude’s mock catalog. A Convex action caches product and v
 The camera moves closer when shoppers face a nearby shelf or table and pulls back as they leave. They can select a product photo to see details (`src/store/displayView.ts`, `src/store/World.tsx`, `src/store/interior.ts`).
 Shoppers can save sizes and shades in a local cart. Demo checkout clears the cart without placing an order (`src/useCart.ts`, `src/store/cart.ts`, `src/Cart.tsx`).
 
-### 2026-12-25 - working tree
+### 2026-12-25 - 0d7eddb
 Shoppers can build and revise routines with an advisor. When configured, Convex actions use vector search to find products and generate replies from catalog details (`convex/advisor.ts`, `convex/models.ts`, `src/store/routines.ts`).
 Added optional AssemblyAI voice input and spoken replies alongside typed chat (`convex/voice.ts`, `src/useVoice.ts`).
 Merchants can share a featured collection by URL without changing the main store (`src/CampaignStudio.tsx`, `src/store/campaign.ts`).
 Added optional Sentry error reporting and tested that shopper input stays out of the event payload (`src/sentry.ts`, `src/sentryEvent.ts`, `tests/sentry.test.mjs`).
+
+### 2026-12-27 - a7672a6
+Shoppers can invite friends to Little Interlude and see where they move and what they view. Convex keeps visits in sync and expires inactive visitors (`6c8ceaf`, `src/SharedVisit.tsx`, `convex/visits.ts`).
+Added a Stillweather preview at `?store=stillweather` with 20 products. Advisors use that catalog for text and voice questions (`src/main.tsx`, `src/stillweather.json`, `convex/advisor.ts`, `convex/voice.ts`).
+Stillweather sends selected variants and quantities to the Shopify cart. Added tests for cart links and unavailable items (`src/store/cart.ts`, `tests/shopify-cart.test.mjs`).
