@@ -110,6 +110,14 @@ export const ask = action({
     productId: v.optional(v.string()),
     variantId: v.optional(v.string()),
     previousQuestion: v.optional(v.string()),
+    history: v.optional(
+      v.array(
+        v.object({
+          question: v.optional(v.string()),
+          reply: v.string(),
+        }),
+      ),
+    ),
     concerns: v.optional(v.array(v.string())),
     routine: v.optional(
       v.array(
@@ -125,8 +133,6 @@ export const ask = action({
     if (!validateQuestion(input)) return null;
     const blocked = guard(input.question);
     if (blocked) return { text: blocked };
-    if (input.previousQuestion && guard(input.previousQuestion))
-      delete input.previousQuestion;
     if (!env.OPENAI_API_KEY) return null;
     const storeId: Id<"stores"> | null = await ctx.runMutation(
       internal.advisor.reserve,

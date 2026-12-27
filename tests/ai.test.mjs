@@ -174,14 +174,16 @@ test("generated choices map to the selected live variant and its actual shelf", 
     (await assist(sensitive, "Kenji", reply, connected)).text,
     /doctor/,
   );
-  await assist("Tell me more", "Kenji", reply, connected, sensitive);
+  await assist("Tell me more", "Kenji", reply, connected, [
+    { question: sensitive, reply },
+  ]);
   assert.equal(requests.length, 2);
   assert.deepEqual(requests[1], {
     question: "Tell me more",
     advisor: "Kenji",
     productId: "1",
     variantId: "12",
-    previousQuestion: undefined,
+    history: [],
   });
 });
 

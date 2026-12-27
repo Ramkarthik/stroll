@@ -42,6 +42,29 @@ export interface Reply {
   concerns?: string[];
 }
 
+export interface Turn {
+  question?: string;
+  reply: Reply;
+}
+
+// Cards are part of the conversation even when the advisor's prose omits names.
+function chatHistory(turns: Turn[]) {
+  return turns
+    .filter(({ question }) => !question || !guard(question))
+    .map(({ question, reply }) => {
+      const card = (p: Product) => [p.name, p.size].filter(Boolean).join(" · ");
+      const text = [
+        reply.text,
+        ...(reply.changes ?? []),
+        ...(reply.product ? [card(reply.product)] : []),
+        ...(reply.routine ?? []).map(
+          ({ role, product }) => role + ": " + card(product),
+        ),
+      ].join("\n");
+      return { question, reply: text };
+    });
+}
+
 const welcome = [
   "Build a routine",
   "Help me choose",
@@ -107,7 +130,7 @@ export async function assist(
   advisor: Advisor,
   previous: Reply,
   store: Storefront,
-  previousQuestion?: string,
+  turns: Turn[] = [],
   session?: AdvisorSession,
   voice = false,
 ): Promise<Reply> {
@@ -142,10 +165,7 @@ export async function assist(
         }),
         productId: previous.product?.id,
         variantId: previous.product?.variantId,
-        previousQuestion:
-          previousQuestion && !guard(previousQuestion)
-            ? previousQuestion
-            : undefined,
+        history: chatHistory(turns),
         ...(concerns.length && { concerns }),
         ...(ctx.routine.length && { routine: stepRefs(ctx.routine) }),
       }),

@@ -11,7 +11,7 @@ import {
   ListOrdered,
   X,
 } from "lucide-react";
-import { assist, greet, type Advisor, type Reply } from "./store/advisor";
+import { assist, greet, type Advisor, type Turn } from "./store/advisor";
 import {
   readSession,
   resolveSteps,
@@ -37,11 +37,6 @@ interface Props {
   close: () => void;
   speak: (product?: Product) => void;
   visit: (section: Section, product?: Product) => void;
-}
-
-interface Turn {
-  question?: string;
-  reply: Reply;
 }
 
 function ChatProduct({
@@ -215,7 +210,7 @@ export default function Conversation({
       name,
       last,
       store,
-      turns[turns.length - 1].question,
+      turns,
       session,
       spoken,
     );

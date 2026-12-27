@@ -224,13 +224,9 @@ test("medical questions stay local and health labels aren't forwarded in future 
   assert.match(first.text, /doctor/);
   assert.deepEqual(first.concerns, ["eczema"]);
   assert.equal(requests.length, 0);
-  const next = await assist(
-    "Build a routine",
-    "Kenji",
-    first,
-    connected,
-    "I have eczema. Is this safe?",
-  );
+  const next = await assist("Build a routine", "Kenji", first, connected, [
+    { question: "I have eczema. Is this safe?", reply: first },
+  ]);
   assert.deepEqual(next.concerns, ["eczema"]);
   assert.doesNotMatch(JSON.stringify(requests), /eczema/);
 });
