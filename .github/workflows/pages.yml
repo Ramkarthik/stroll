@@ -37,7 +37,7 @@ jobs:
           fi
           npx convex deploy --yes --cmd-url-env-var-name VITE_CONVEX_URL \
             --cmd 'npm run build && test -s dist/_worker.js'
-      - name: Publish protected frontend
+      - name: Publish frontend
         env:
           CLOUDFLARE_ACCOUNT_ID: b4282be7385a04bbc2e2e258b84c82df
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
