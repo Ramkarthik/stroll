@@ -9,17 +9,21 @@ import { stillweather } from "./store/stillweather";
 import { interlude } from "./store/campaign";
 
 const url = import.meta.env.VITE_CONVEX_URL as string | undefined;
-const preview =
-  new URLSearchParams(location.search).get("store") === "stillweather";
+const params = new URLSearchParams(location.search);
+const useInterlude =
+  params.get("store") === "interlude" ||
+  params.has("campaign") ||
+  params.has("studio") ||
+  location.hash.startsWith("#visit=");
 const convex = url ? new ConvexReactClient(url) : null;
 createRoot(document.getElementById("root")!, rootOptions).render(
   <StrictMode>
     {convex ? (
       <ConvexProvider client={convex}>
-        <ConnectedStore snapshot={preview ? stillweather : undefined} />
+        <ConnectedStore snapshot={useInterlude ? undefined : stillweather} />
       </ConvexProvider>
     ) : (
-      <App store={preview ? stillweather : interlude} />
+      <App store={useInterlude ? interlude : stillweather} />
     )}
   </StrictMode>,
 );

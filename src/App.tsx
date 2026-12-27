@@ -466,7 +466,8 @@ export default function App({ store }: StoreProps) {
     if (!collection(shop, "Featured").length)
       return (
         <div className="loading">
-          This campaign is unavailable. <a href="/">Visit the store</a>
+          This campaign is unavailable.{" "}
+          <a href="?store=interlude">Visit the store</a>
         </div>
       );
     return <StoreBoundary store={shop} />;
@@ -970,7 +971,11 @@ function Store({ store }: StoreProps) {
                   <h3>Collections</h3>
                   <p>
                     <a
-                      href={store.campaign ? "/" : "?campaign=" + radiance.slug}
+                      href={
+                        store.campaign
+                          ? "?store=interlude"
+                          : "?campaign=" + radiance.slug
+                      }
                     >
                       {store.campaign
                         ? "Return to the regular store"

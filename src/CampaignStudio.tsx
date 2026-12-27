@@ -11,7 +11,7 @@ export default function CampaignStudio({ store }: { store: Storefront }) {
   return (
     <main className="studio">
       <form method="get">
-        <a href="/">← {store.name}</a>
+        <a href="?store=interlude">← {store.name}</a>
         <h1>Campaign studio</h1>
         <p>
           Choose up to 10 products for the Featured table. The rest of the store
