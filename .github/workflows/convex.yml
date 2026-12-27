@@ -35,4 +35,19 @@ jobs:
             echo "::error::Add the production CONVEX_DEPLOY_KEY to GitHub Actions secrets."
             exit 1
           fi
-          npm run deploy
+          npx convex deploy --yes --cmd-url-env-var-name VITE_CONVEX_URL --cmd 'npm run build'
+      - name: Publish frontend to Convex static hosting
+        env:
+          CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY }}
+        run: |
+          # The uploader suppresses component lookup errors. Check access first.
+          if ! npx convex run --component staticHosting lib:getUrls '{}' > /dev/null 2> "$RUNNER_TEMP/hosting-error"; then
+            cat "$RUNNER_TEMP/hosting-error" >&2
+            if grep -Eiq 'forbidden|permission|unauthorized|not authorized|403|401|access denied' "$RUNNER_TEMP/hosting-error"; then
+              echo "::error::Convex denied component access. Check the production deploy key permissions for running functions."
+            else
+              echo "::error::Could not resolve the staticHosting component in the production deployment."
+            fi
+            exit 1
+          fi
+          npx static-hosting upload --prod
