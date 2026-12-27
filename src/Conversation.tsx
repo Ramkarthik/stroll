@@ -321,6 +321,15 @@ export default function Conversation({
         )}
       </div>
       <div className="replies">
+        {last.product && store.brand === "STILLWEATHER" && (
+          <button
+            type="button"
+            disabled={!!pending}
+            onClick={() => void send("Build a routine around this product")}
+          >
+            Build a routine around this
+          </button>
+        )}
         {last.choices.map((choice) => (
           <button
             key={choice}

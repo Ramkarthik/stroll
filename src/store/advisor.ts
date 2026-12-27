@@ -1,3 +1,4 @@
+import { aroundProduct, skincarePlan } from "../../convex/lib/skincare.ts";
 import { demo, collection, type Storefront } from "./catalog.ts";
 import type { Product, Section } from "./layout.ts";
 import { guard, medical, withinBudget } from "../../convex/lib/shopping.ts";
@@ -134,6 +135,17 @@ export async function assist(
   session?: AdvisorSession,
   voice = false,
 ): Promise<Reply> {
+  // A text-only follow-up can separate "this product" from its card.
+  if (!previous.product && !previous.routine && aroundProduct(question)) {
+    for (let i = turns.length - 1; i >= 0; i--) {
+      const reply = turns[i].reply;
+      if (reply.routine) break;
+      if (reply.product) {
+        previous = { ...previous, product: reply.product };
+        break;
+      }
+    }
+  }
   const ctx = context(question, previous, session);
   const blocked = guard(question);
   if (blocked) return guardedReply(blocked, ctx, store);
@@ -178,8 +190,17 @@ export async function assist(
       const summary = voice && result.spoken ? { spoken: result.spoken } : {};
       if (result.routine) {
         const steps = resolveSteps(store, result.routine);
+        const plan =
+          store.brand === "STILLWEATHER" && ctx.kind === "routine"
+            ? skincarePlan(
+                { question, productId: previous.product?.id, concerns },
+                store.products,
+              )
+            : undefined;
         if (
           !steps ||
+          (plan?.anchor &&
+            !steps.some((s) => s.product.id === plan.anchor?.id)) ||
           (!result.revised && steps.length < 2) ||
           steps.some((s) => conflict(s.product, ctx.concerns)) ||
           !withinBudget(question, routineTotal(steps)) ||
@@ -200,7 +221,8 @@ export async function assist(
         if (
           result.text !== medical &&
           ((ctx.kind === "revise" && ctx.mentioned) ||
-            /^build a (new )?routine$/.test(query))
+            /^build a (new )?routine$/.test(query) ||
+            ctx.kind === "routine")
         )
           return { ...local(), ...memory };
         return { text: result.text, choices: welcome, ...summary, ...memory };
@@ -367,7 +389,7 @@ function catalogReply(
 ): Reply {
   const { kind, concerns, mentioned } = ctx;
   if (kind !== "product")
-    return localRoutine(input, store, ctx, kind === "revise");
+    return localRoutine(input, store, ctx, kind === "revise", previous.product);
   const categories = store.categories;
   const query = normalize(input);
   const product = matchProduct(query, store.products);

@@ -1,3 +1,9 @@
+import {
+  aroundProduct,
+  skincarePlan,
+  skincareRole,
+  timeOfUse,
+} from "../../convex/lib/skincare.ts";
 import { withinBudget, type Role } from "../../convex/lib/shopping.ts";
 import type { Storefront } from "./catalog.ts";
 import type { Product } from "./layout.ts";
@@ -23,7 +29,14 @@ const types: Partial<Record<Role, RegExp>> = {
   Lips: /\b(lipstick|lip|lips)\b/i,
 };
 const roles = Object.keys(types) as Role[];
+function isSkincare(p: Product) {
+  return ["Cleanse", "Serums", "Moisturize", "Sun Care", "Skincare"].includes(
+    p.category,
+  );
+}
+
 function roleOf(p: Product) {
+  if (isSkincare(p) && p.category !== "Skincare") return skincareRole(p.name);
   if (/brush/i.test(p.name)) return;
   if (
     p.category === "Makeup" &&
@@ -50,6 +63,13 @@ export function requestKind(
     /\b(routines?|regimen|regime|ritual|steps|skin ?care plan|what order|layering|use together)\b/i.test(
       question,
     );
+  if (
+    aroundProduct(question) ||
+    (plan &&
+      /\b(build|create|make|design|put together)\b/i.test(question) &&
+      /\b(with|around|using|including)\b/i.test(question))
+  )
+    return "routine";
   const single =
     /\b(just|only|one|single|add|a|an) (?:\w+ ){0,2}(product|item|thing|cleanser|serum|moisturi[sz]er|cream|toner|sunscreen)\b/i.test(
       question,
@@ -136,7 +156,7 @@ function productDetails(product: Product) {
 export function conflict(product: Product, concerns: string[]) {
   const details = productDetails(product);
   return concerns.find((s) => {
-    if (!s.startsWith("avoid") && product.category !== "Skincare") return false;
+    if (!s.startsWith("avoid") && !isSkincare(product)) return false;
     return conflicts[s]?.some((re) => re.test(details));
   });
 }
@@ -195,11 +215,98 @@ export function routineReply(
   };
 }
 
+// Compare complete combinations so an expensive first choice can't crowd
+// out the selected item or a required later step.
+function buildSkincare(
+  plan: NonNullable<ReturnType<typeof skincarePlan>>,
+  products: Product[],
+  concerns: string[],
+  question: string,
+): Reply {
+  const { anchor, time } = plan;
+  const pinned = anchor && skincareRole(anchor.name);
+  const choices = ["Build a new routine", "Find a product"];
+  if (anchor && timeOfUse(anchor.name) && timeOfUse(anchor.name) !== time)
+    return {
+      text: `The catalog lists ${anchor.name} for the ${timeOfUse(anchor.name)}. Would you like a routine for that time instead?`,
+      choices,
+    };
+  if (anchor && !products.some((p) => p.id === anchor.id))
+    return {
+      text: `I can’t include ${anchor.name} with your current preferences, budget and availability. Would you like an alternative?`,
+      choices,
+    };
+  function score(p: Product) {
+    const details = p.info?.details ?? "";
+    const facts = productDetails(p);
+    let value = concerns.filter((c) => matches[c]?.test(facts)).length;
+    if (concerns.includes("dry skin") && /Dry|Dehydrated/.test(details))
+      value += 5;
+    if (
+      concerns.some((c) =>
+        ["oily skin", "combination skin", "acne"].includes(c),
+      ) &&
+      /Combination|Humid/.test(details)
+    )
+      value += 5;
+    if (/Daily/.test(details) || /fluid sunscreen/i.test(p.name)) value++;
+    if (/pocket|tinted|mask/i.test(p.name)) value--;
+    if (timeOfUse(p.name) === time && time === "evening") value++;
+    return value;
+  }
+  let best: Step[] | undefined;
+  let bestScore = -Infinity;
+  function pick(roles: Role[], steps: Step[], rank: number) {
+    if (!withinBudget(question, routineTotal(steps))) return;
+    const role = roles[steps.length];
+    if (!role) {
+      if (rank > bestScore) {
+        best = steps;
+        bestScore = rank;
+      }
+      return;
+    }
+    for (const product of products) {
+      if (
+        roleOf(product) !== role ||
+        (pinned === role && product.id !== anchor?.id)
+      )
+        continue;
+      const when = timeOfUse(product.name);
+      if (when && when !== time) continue;
+      pick(roles, [...steps, { role, product }], rank + score(product));
+    }
+  }
+  pick(plan.roles, [], 0);
+  if (
+    !best &&
+    pinned !== "Treat" &&
+    plan.roles.includes("Treat") &&
+    !/serum|treatment/i.test(question)
+  )
+    pick(
+      plan.roles.filter((r) => r !== "Treat"),
+      [],
+      0,
+    );
+  if (!best || (anchor && !best.some((s) => s.product.id === anchor.id)))
+    return {
+      text: "I couldn’t fit all the requested steps within your budget and preferences. Would you like a simpler routine?",
+      choices,
+    };
+  const focus = anchor ? ` around ${anchor.name}` : "";
+  return routineReply(
+    `Here’s ${time === "evening" ? "an" : "a"} ${time} routine${focus}. Follow the steps in order.`,
+    best,
+  );
+}
+
 export function localRoutine(
   question: string,
   store: Storefront,
   session: AdvisorSession,
   revise: boolean,
+  anchor?: Product,
 ): Reply {
   const { concerns, routine } = session;
   const products = picksFor(store, concerns, question);
@@ -238,6 +345,13 @@ export function localRoutine(
       text: "We don’t carry supplements. Please ask your doctor about a supplement regimen.",
       choices: ["Find a product"],
     };
+  if (store.brand === "STILLWEATHER") {
+    const plan = skincarePlan(
+      { question, productId: anchor?.id, concerns },
+      store.products,
+    );
+    if (plan) return buildSkincare(plan, products, concerns, question);
+  }
   const requested = roles.filter((r) => types[r]!.test(question));
   const hair = /\bhair\s*care\b|\bhair\b|shampoo/i.test(question);
   const makeup = /make\s*up|cosmetics/i.test(question);
@@ -256,7 +370,9 @@ export function localRoutine(
   const choices = order
     .map((role) => {
       const product = products.find(
-        (p) => p.category === category && roleOf(p) === role,
+        (p) =>
+          (category === "Skincare" ? isSkincare(p) : p.category === category) &&
+          roleOf(p) === role,
       );
       return product && { role, product };
     })
@@ -310,6 +426,11 @@ export function requestedProduct(question: string, options: Product[]) {
         ? "Haircare"
         : "Skincare");
   return (
-    role && options.find((p) => p.category === category && roleOf(p) === role)
+    role &&
+    options.find(
+      (p) =>
+        (category === "Skincare" ? isSkincare(p) : p.category === category) &&
+        roleOf(p) === role,
+    )
   );
 }
