@@ -6,15 +6,11 @@ import "./index.css";
 import App, { ConnectedStore } from "./App.tsx";
 
 import { stillweather } from "./store/stillweather";
+import { usesInterlude } from "./store/storeUrl";
 import { interlude } from "./store/campaign";
 
 const url = import.meta.env.VITE_CONVEX_URL as string | undefined;
-const params = new URLSearchParams(location.search);
-const useInterlude =
-  params.get("store") === "interlude" ||
-  params.has("campaign") ||
-  params.has("studio") ||
-  location.hash.startsWith("#visit=");
+const useInterlude = usesInterlude(new URL(location.href));
 const convex = url ? new ConvexReactClient(url) : null;
 createRoot(document.getElementById("root")!, rootOptions).render(
   <StrictMode>

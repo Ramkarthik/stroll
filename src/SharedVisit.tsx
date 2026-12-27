@@ -1,3 +1,4 @@
+import { visitUrl } from "./store/storeUrl";
 import { useConvex } from "convex/react";
 import {
   useEffectEvent,
@@ -128,8 +129,7 @@ export function SharePanel({
   const [id] = useState(() => room ?? invite ?? crypto.randomUUID());
   const [name, setName] = useState(retry?.name ?? "");
   const [gender, setGender] = useState<Avatar | undefined>(retry?.avatar);
-  const url = new URL(location.href);
-  url.hash = "visit=" + id;
+  const url = visitUrl(location.href, id);
   const [feedback, setFeedback] = useState("");
   const field = useRef<HTMLTextAreaElement>(null);
   async function copy() {

@@ -1,3 +1,4 @@
+import { visitUrl } from "./store/storeUrl";
 import { useAction, useQuery } from "convex/react";
 import { api } from "../convex/_generated/api";
 import CampaignStudio from "./CampaignStudio";
@@ -904,7 +905,7 @@ function Store({ store }: StoreProps) {
               join={(id, visitorName, gender) => {
                 setAvatar(gender);
                 setName(visitorName);
-                history.replaceState(null, "", "#visit=" + id);
+                history.replaceState(null, "", visitUrl(location.href, id));
                 setStatus("Connecting…");
                 setRoom(id);
                 if (invite) close();
@@ -1052,6 +1053,7 @@ export function ConnectedStore({ snapshot }: { snapshot?: Storefront }) {
       snapshot
         ? {
             ...snapshot,
+            sharedVisits: true,
             askAdvisor: (input) =>
               askAdvisor({ ...input, store: "stillweather" }),
             voice: {
