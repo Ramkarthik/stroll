@@ -163,11 +163,19 @@ These maintenance scripts overwrite tracked files. Review the diff and run the t
 
 ### Deploy
 
-The [GitHub Actions workflow](.github/workflows/convex.yml) runs on pushes to `main` and supports manual runs on that branch. It installs dependencies, runs the tests, then calls `npm run deploy`. The same command publishes to the selected project's **production** deployment from an authenticated local CLI.
+The [GitHub Actions workflow](.github/workflows/convex.yml) runs on pushes to `main` and supports manual runs on that branch. It installs dependencies, runs the tests, deploys the backend, then publishes the frontend. From an authenticated local CLI, `npm run deploy` performs both deployment steps against the selected project's **production** deployment.
 
 The deployment builds Vite with the production Convex URL, deploys the backend, then uploads `dist/` through [Convex Static Hosting](https://github.com/convex/static-hosting). The component serves the storefront at `/` on the deployment’s `.convex.site` host. The app reserves `/api` for its own HTTP routes. The store is public and asks search engines to skip indexing it.
 
-For a separate deployment, configure the GitHub Actions secret `CONVEX_DEPLOY_KEY` for that production deployment. The optional repository variable `VITE_SENTRY_DSN` enables Sentry at build time. Configure provider keys separately on the production Convex deployment.
+For automatic releases, set the GitHub Actions secret `CONVEX_DEPLOY_KEY` to a production deployment key with these [Convex permissions](https://docs.convex.dev/team-management/role-actions#data-plane-and-runtime).
+
+- `deployment:deploy` publishes the backend.
+- `deployment:functions:runInternalQueries` lets the uploader resolve the hosting component and read its manifest.
+- `deployment:functions:runInternalMutations` lets the uploader stage files and publish the new manifest.
+
+If the backend succeeds but the hosting step reports denied access, check the key's permissions, update the repository secret, then rerun the workflow. Until publication succeeds, the site continues serving the last published frontend.
+
+The optional repository variable `VITE_SENTRY_DSN` enables Sentry at build time. Configure provider keys separately on the production Convex deployment.
 
 ## Troubleshooting
 
